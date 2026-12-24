@@ -2030,4 +2030,12 @@ main() {
     esac
 }
 
+# Debian-family systems use the native APT installer.
+if [[ "${PERCENT_SETUP_NATIVE:-0}" != 1 ]] && command -v apt-get >/dev/null 2>&1 && [[ -r /etc/os-release ]]; then
+    . /etc/os-release
+    case " ${ID:-} ${ID_LIKE:-} " in
+        *" debian "*|*" ubuntu "*) exec "$REPO/setup-debian" "$@" ;;
+    esac
+fi
+
 main "$@"

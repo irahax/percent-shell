@@ -65,6 +65,79 @@ def foreign():
     return set(result.stdout.split())
 
 
+
+
+def package_backend():
+    """Return apt on Debian/Ubuntu, pacman on Arch, or empty."""
+    values = {}
+    for path in ("/etc/os-release", "/usr/lib/os-release"):
+        try:
+            with open(path, encoding="utf-8") as handle:
+                for line in handle:
+                    key, sep, value = line.rstrip("\n").partition("=")
+                    if sep:
+                        values[key] = value.strip().strip('"').strip("'")
+                break
+        except OSError:
+            continue
+    ids = {values.get("ID", "").lower(), *values.get("ID_LIKE", "").lower().split()}
+    if ids.intersection({"debian", "ubuntu"}) and shutil.which("dpkg-query") and shutil.which("apt-cache"):
+        return "apt"
+    return "pacman" if shutil.which("pacman") else ""
+
+
+def apt_installed():
+    fmt = "${binary:Package}\t${Version}\t${db:Status-Abbrev}\t${Installed-Size}\t${binary:Summary}\n"
+    result = run(["dpkg-query", "-W", "-f=" + fmt])
+    manual_result = run(["apt-mark", "showmanual"])
+    if result is None or result.returncode != 0:
+        print(json.dumps({"available": False, "backend": "apt"}))
+        return
+    manual = set(manual_result.stdout.split()) if manual_result and manual_result.returncode == 0 else set()
+    rows = []
+    for line in result.stdout.splitlines():
+        fields = line.split("\t", 4)
+        if len(fields) < 3 or not fields[2].startswith("ii"):
+            continue
+        name = fields[0]
+        rows.append({
+            "name": name,
+            "version": fields[1] if len(fields) > 1 else "",
+            "description": fields[4] if len(fields) > 4 else "",
+            "size": fields[3] + " kB" if len(fields) > 3 and fields[3].isdigit() else "",
+            "explicit": name in manual or name.split(":")[0] in manual,
+            "aur": False,
+        })
+    rows.sort(key=lambda row: row["name"].lower())
+    print(json.dumps({"available": True, "backend": "apt", "helper": "apt", "packages": rows}))
+
+
+def apt_search(term):
+    result = run(["apt-cache", "search", "--names-only", re.escape(term)])
+    if result is None or result.returncode != 0:
+        print(json.dumps({"term": term, "results": [], "repos": 0, "aurCount": 0,
+                          "aur": "offline", "backend": "apt"}))
+        return
+    installed_result = run(["dpkg-query", "-W", "-f=${binary:Package}\n"])
+    installed = set(installed_result.stdout.split()) if installed_result and installed_result.returncode == 0 else set()
+    rows = []
+    for line in result.stdout.splitlines():
+        match = re.match(r"^(\S+)\s+-\s+(.*)$", line)
+        if not match:
+            continue
+        name, description = match.groups()
+        if term not in name.lower():
+            continue
+        rows.append({
+            "name": name, "version": "", "source": "Debian",
+            "installed": name in installed or (name + ":amd64") in installed,
+            "description": description,
+        })
+    rows.sort(key=lambda row: (0 if row["name"] == term else 1 if row["name"].startswith(term) else 2, row["name"]))
+    print(json.dumps({"term": term, "results": rows[:LISTED], "total": len(rows),
+                      "repos": len(rows), "aurCount": 0, "aur": "disabled", "backend": "apt"}))
+
+
 # ── INSTALLED ───────────────────────────────────────────────────────────────
 
 
@@ -226,6 +299,19 @@ def search(term):
 
 def main():
     verb = sys.argv[1] if len(sys.argv) > 1 else ""
+    if package_backend() == "apt":
+        if verb == "installed":
+            apt_installed()
+        elif verb == "search" and len(sys.argv) > 2:
+            term = " ".join(sys.argv[2:]).strip().lower()
+            if len(term) < 2:
+                print(json.dumps({"term": term, "results": [], "aur": "short", "backend": "apt"}))
+            else:
+                apt_search(term)
+        else:
+            print("usage: packages.py installed | search TERM", file=sys.stderr)
+            sys.exit(2)
+        return
     if verb == "installed":
         installed()
     elif verb == "search" and len(sys.argv) > 2:

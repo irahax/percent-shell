@@ -21,6 +21,7 @@ hidden.
 """
 
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -49,6 +50,42 @@ def run(command, timeout=120):
         print(f"{command[0]} failed: {error}", file=sys.stderr)
         return None
 
+
+def package_backend():
+    values = {}
+    for path in ("/etc/os-release", "/usr/lib/os-release"):
+        try:
+            with open(path, encoding="utf-8") as handle:
+                for line in handle:
+                    key, sep, value = line.rstrip("\n").partition("=")
+                    if sep:
+                        values[key] = value.strip().strip('"').strip("'")
+                break
+        except OSError:
+            continue
+    ids = {values.get("ID", "").lower(), *values.get("ID_LIKE", "").lower().split()}
+    if ids.intersection({"debian", "ubuntu"}) and shutil.which("apt-get"):
+        return "apt"
+    return "pacman" if shutil.which("pacman") else ""
+
+
+
+
+def apt_updates():
+    """Read upgrades from APT simulation; never installs or downloads."""
+    result = run(["apt-get", "-s", "-o", "Debug::NoLocking=1", "upgrade"])
+    if result is None or result.returncode != 0:
+        if result is not None:
+            print(result.stderr.strip(), file=sys.stderr)
+        return None
+    rows = []
+    pattern = re.compile(r"^Inst\s+(\S+)(?:\s+\[([^\]]+)\])?\s+\((\S+)")
+    for line in result.stdout.splitlines():
+        match = pattern.match(line.strip())
+        if match:
+            name, old, new = match.groups()
+            rows.append({"name": name, "from": old or "", "to": new, "source": "repo"})
+    return rows
 
 def parse(text, source):
     """'linux 6.9-1 -> 6.10-1' is the package, what it is, what it will be."""
@@ -124,20 +161,27 @@ def aur():
 
 
 def main():
+    if package_backend() == "apt":
+        rows = apt_updates()
+        if rows is None:
+            print(json.dumps({"available": False, "tool": "apt"}))
+            return
+        print(json.dumps({
+            "available": True, "tool": "apt", "aur": False,
+            "count": len(rows), "packages": [row["name"] for row in rows[:LISTED]],
+            "updates": rows,
+        }))
+        return
     tool, rows = repositories()
     if rows is None:
         print("Neither checkupdates nor pacman answered", file=sys.stderr)
         print(json.dumps({"available": False}))
         return
-
     remote = aur()
     updates = rows + (remote or [])
     print(json.dumps({
-        "available": True,
-        "tool": tool,
-        "aur": remote is not None,
-        "count": len(updates),
-        "packages": [row["name"] for row in updates[:LISTED]],
+        "available": True, "tool": tool, "aur": remote is not None,
+        "count": len(updates), "packages": [row["name"] for row in updates[:LISTED]],
         "updates": updates,
     }))
 

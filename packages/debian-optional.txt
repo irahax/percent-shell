@@ -1,0 +1,12 @@
+# Percent Shell · optional Debian/Ubuntu integrations
+# Package names absent from configured repositories are skipped.
+satty
+songrec
+yazi
+lua-language-server
+pyright
+ruff
+bash-language-server
+hyprpicker
+hyprsunset
+mpvpaper
