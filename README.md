@@ -1,6 +1,8 @@
 <p align="center">
-  <img src=".github/assets/banner.jpg" alt="impasto — the island, become the mark, over a painting of Mount Fuji" width="100%">
+  <img src=".github/assets/banner.jpg" alt="Percent Shell — the dynamic island over a painting" width="100%">
 </p>
+
+<h1 align="center">Percent Shell</h1>
 
 <p align="center">
   <b>A Hyprland shell whose colours come from a painting.</b><br>
@@ -9,8 +11,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/andreumassanet/impasto/actions/workflows/check.yml"><img src="https://github.com/andreumassanet/impasto/actions/workflows/check.yml/badge.svg" alt="check"></a>
-  <img src="https://img.shields.io/badge/Arch_Linux-1793d1?style=flat-square&logo=archlinux&logoColor=white" alt="Arch Linux">
+  <a href="https://github.com/irahax/percent-shell/actions/workflows/check.yml"><img src="https://github.com/irahax/percent-shell/actions/workflows/check.yml/badge.svg" alt="check"></a>
+  <img src="https://img.shields.io/badge/Arch%20%2B%20Debian-supported-1793d1?style=flat-square" alt="Arch and Debian support">
   <img src="https://img.shields.io/badge/Hyprland-Lua_config-58e1ff?style=flat-square&logo=hyprland&logoColor=white" alt="Hyprland">
   <img src="https://img.shields.io/badge/Quickshell-0.3-000000?style=flat-square" alt="Quickshell">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-2e509e?style=flat-square" alt="GPL-3.0"></a>
@@ -133,17 +135,32 @@ screen and the boot splash are the same design, before there is a session.
 
 ## Installation
 
-Arch Linux and Hyprland 0.56 or newer, from a terminal or a console:
+Percent Shell supports Arch Linux and a native Debian/Ubuntu APT path. Both
+require Hyprland 0.56 or newer and a compatible Quickshell installation.
+
+On Debian 13 or Ubuntu:
 
 ```bash
-git clone https://github.com/andreumassanet/impasto.git ~/impasto
-cd ~/impasto
+git clone --branch debian-port https://github.com/irahax/percent-shell.git ~/percent-shell
+cd ~/percent-shell
 ./setup install
 ```
 
-It installs what is missing, copies `home/` and `system/` into place, and sets
-up the login screen, the plugins and the programs around the shell. Run
-`./setup` alone to pick from a menu instead.
+The Debian installer uses APT, checks package availability, syncs the user
+configuration with backups, and skips Arch-only system files. It does not
+replace an existing display manager. See [DEBIAN.md](DEBIAN.md) for the
+compatibility boundaries and supported integrations.
+
+On Arch Linux, the upstream pacman/AUR path remains available:
+
+```bash
+git clone https://github.com/irahax/percent-shell.git ~/percent-shell
+cd ~/percent-shell
+./setup install
+```
+
+Run `./setup help` for commands and flags. The Debian and Arch installers
+share the same Quickshell desktop and safe file-sync mechanism.
 
 <details>
 <summary><b>Flags</b></summary>
@@ -296,7 +313,9 @@ and [Rosé Pine](https://rosepinetheme.com).
 
 ## License
 
-Copyright © 2026 Andreu Massanet — released under the [GNU GPL-3.0](LICENSE).
+Percent Shell is a fork of Impasto by Andreu Massanet. Copyright and license
+notices from the upstream project are retained. Percent Shell changes are
+released under the [GNU GPL-3.0](LICENSE).
 
 You may use, study, change and share any of it. If you build on it and pass the
 result on, it stays under the GPL and its source stays available. Keep the

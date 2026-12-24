@@ -1717,6 +1717,7 @@ verb_check() {
 
     section bash
     bash -n setup
+    bash -n setup-debian
     say 'syntax ok'
 
     # Plain JSON only (the one .jsonc file is fastfetch's). A typo in the

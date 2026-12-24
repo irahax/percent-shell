@@ -154,7 +154,9 @@ ColumnLayout {
                 if (root.view === "installed")
                     return Tr.t(!PackagesService.loaded ? "Reading the database…" : "Nothing installed is called that.")
                 if (term === "")
-                    return Tr.t("Type a name — the repositories and the AUR both answer.")
+                    return Tr.t(PackagesService.helper === "apt"
+                        ? "Type a package name to search Debian repositories."
+                        : "Type a name — the repositories and the AUR both answer.")
                 if (term.length < 2)
                     return Tr.t("Two letters at least.")
                 if (PackagesService.searching || term !== PackagesService.foundTerm)
@@ -397,7 +399,9 @@ ColumnLayout {
             options: [
                 { id: "mine", label: `${Tr.t("By you")} · ${PackagesService.mineCount}` },
                 { id: "all",  label: `${Tr.t("All")} · ${PackagesService.installed.length}` },
-                { id: "aur",  label: `AUR · ${PackagesService.aurCount}` }
+                { id: "aur",  label: PackagesService.helper === "apt"
+                    ? Tr.t("Automatic") + " · " + PackagesService.installed.filter(row => !row.explicit).length
+                    : "AUR · " + PackagesService.aurCount }
             ]
             onSelected: id => {
                 PackagesService.installedFilter = id
@@ -410,6 +414,14 @@ ColumnLayout {
             elide: Text.ElideRight
             text: {
                 if (root.view === "updates") {
+                    if (UpdatesService.tool === "apt") {
+                        const parts = [Tr.t("%1 from Debian repositories").arg(UpdatesService.count)]
+                        if (UpdatesService.checking)
+                            parts.push(Tr.t("checking…"))
+                        else if (UpdatesService.age !== "")
+                            parts.push(Tr.t("checked %1").arg(UpdatesService.age))
+                        return parts.join(" · ")
+                    }
                     const aur = UpdatesService.updates.filter(row => row.source === "aur").length
                     // The fallback reads the last-synced database, so zero
                     // from it does not mean up to date.
@@ -425,6 +437,11 @@ ColumnLayout {
                 if (root.view === "installed")
                     return PackagesService.term !== ""
                         ? Tr.t("%1 of %2").arg(root.rows.length).arg(PackagesService.installed.length) : ""
+                if (PackagesService.helper === "apt") {
+                    if (PackagesService.foundTerm === "" || PackagesService.foundNote === "short")
+                        return Tr.t("Search Debian repositories")
+                    return Tr.t("%1 in Debian repositories").arg(PackagesService.foundRepos)
+                }
                 if (PackagesService.foundTerm === "" || PackagesService.foundNote === "short")
                     return PackagesService.helper !== ""
                         ? Tr.t("Installed with %1, in a terminal").arg(PackagesService.helper)
