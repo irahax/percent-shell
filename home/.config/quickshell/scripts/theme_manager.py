@@ -45,7 +45,8 @@ WALLPAPERS_DIR = os.path.join(XDG_DATA_HOME, "wallpapers")
 # mpvpaper over the still awww shows.
 # One frame of each video, for the palette and for everything that draws the
 # wallpaper as a picture (the lock, the overview, the arranging desk).
-POSTERS_DIR = os.path.join(XDG_CACHE_HOME, "impasto", "posters")
+POSTERS_DIR = os.path.join(XDG_CACHE_HOME, "percent-shell", "posters")
+LEGACY_POSTERS_DIR = os.path.join(XDG_CACHE_HOME, "impasto", "posters")
 STATE_DIR = os.path.join(XDG_STATE_HOME, "quickshell")
 STATE_FILE = os.path.join(STATE_DIR, "state.json")
 TERMINAL_PALETTE_FILE = os.path.join(STATE_DIR, "kitty-palette.conf")
@@ -615,6 +616,12 @@ def poster_of(video):
     if not shutil.which("ffmpeg"):
         sys.stderr.write("ffmpeg not found; a video wallpaper needs it for its palette\n")
         return ""
+    if os.path.isdir(LEGACY_POSTERS_DIR) and not os.path.exists(POSTERS_DIR):
+        os.makedirs(os.path.dirname(POSTERS_DIR), exist_ok=True)
+        try:
+            shutil.move(LEGACY_POSTERS_DIR, POSTERS_DIR)
+        except OSError as error:
+            sys.stderr.write(f"Cannot migrate the previous poster cache: {error}\\n")
     os.makedirs(POSTERS_DIR, exist_ok=True)
     try:
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-frames:v", "1", poster],

@@ -4,7 +4,6 @@
 imagemagick
 swaybg
 libglib2.0-bin
-swaybg
 python3
 git
 grim

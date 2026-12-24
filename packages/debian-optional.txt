@@ -13,3 +13,5 @@ mpvpaper
 
 quickemu
 ovmf
+
+virt-viewer
