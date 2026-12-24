@@ -40,6 +40,8 @@ automatically installed dependencies instead. Arch retains pacman/AUR behavior.
 
 ## Known port boundaries
 
+- Wallpaper: swaybg provides a static Debian fallback. Animated transitions still
+  require the upstream awww daemon; animated video overlays additionally need mpvpaper.
 - hyprglass and hypr-dynamic-cursors: plugin build support depends on matching
   Hyprland headers and hyprpm.
 - Face unlock: the upstream PAM module is not installed or enabled by this port.

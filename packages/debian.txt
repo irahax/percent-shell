@@ -2,6 +2,7 @@
 # Hyprland >= 0.56 and Quickshell are checked separately; install them from a
 # trusted repository/backports source compatible with this host.
 imagemagick
+swaybg
 python3
 git
 grim

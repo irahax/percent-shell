@@ -13,7 +13,7 @@
 -- daemon runs: only one process can hold that bus name.
 hl.on("hyprland.start", function()
     hl.exec_cmd("qs -d")        -- · bar and notifications (quickshell)
-    hl.exec_cmd("awww-daemon")  -- · wallpaper
+    hl.exec_cmd("if command -v awww-daemon >/dev/null 2>&1; then awww-daemon; fi")  -- · wallpaper daemon, when installed
 end)
 
 -- · plugins (see input.lua, look.lua), built by `./setup plugins`
