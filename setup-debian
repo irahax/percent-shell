@@ -339,12 +339,12 @@ path = sys.argv[1]
 with open(path, encoding="utf-8") as handle:
     lines = handle.readlines()
 
-pattern = re.compile(r"""^(\\s*GRUB_CMDLINE_LINUX_DEFAULT\\s*=\\s*)([\"'])(.*?)(\\2)(\\s*(?:#.*)?)$""")
+pattern = re.compile(r"""^(\s*GRUB_CMDLINE_LINUX_DEFAULT\s*=\s*)([\"'])(.*?)(\2)(\s*(?:#.*)?)$""")
 found = False
 changed = False
 
 for index, original in enumerate(lines):
-    line = original.rstrip("\\n")
+    line = original.rstrip("\n")
     match = pattern.match(line)
     if not match:
         continue
@@ -354,13 +354,13 @@ for index, original in enumerate(lines):
         args.append("splash")
         lines[index] = (
             match.group(1) + match.group(2) + " ".join(args)
-            + match.group(4) + match.group(5) + "\\n"
+            + match.group(4) + match.group(5) + "\n"
         )
         changed = True
     break
 
 if not found:
-    lines.append('GRUB_CMDLINE_LINUX_DEFAULT="splash"\\n')
+    lines.append('GRUB_CMDLINE_LINUX_DEFAULT="splash"\n')
     changed = True
 
 if changed:
