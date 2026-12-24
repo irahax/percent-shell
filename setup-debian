@@ -342,7 +342,7 @@ case "$COMMAND" in
         report
         ;;
     uninstall)
-        PERCENT_SETUP_NATIVE=1 "$REPO/setup" uninstall
+        if (( DRY )); then PERCENT_SETUP_NATIVE=1 "$REPO/setup" uninstall --dry-run; else PERCENT_SETUP_NATIVE=1 "$REPO/setup" uninstall; fi
         remove_system_assets
         say "APT packages were left installed; shared system packages are not removed."
         ;;

@@ -68,7 +68,7 @@ def login_shell(record):
 
 def packages():
     """Count installed dpkg packages on Debian, or local pacman entries on Arch."""
-    if shutil.which("dpkg-query"):
+    if os.path.isfile("/var/lib/dpkg/status") and shutil.which("dpkg-query"):
         try:
             result = subprocess.run(
                 ["dpkg-query", "-W", "-f=${db:Status-Abbrev}\n"],
