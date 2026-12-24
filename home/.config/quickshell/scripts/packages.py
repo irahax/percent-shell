@@ -118,8 +118,13 @@ def apt_search(term):
         print(json.dumps({"term": term, "results": [], "repos": 0, "aurCount": 0,
                           "aur": "offline", "backend": "apt"}))
         return
-    installed_result = run(["dpkg-query", "-W", "-f=${binary:Package}\n"])
-    installed = set(installed_result.stdout.split()) if installed_result and installed_result.returncode == 0 else set()
+    installed_result = run(["dpkg-query", "-W", "-f=${binary:Package}\t${db:Status-Abbrev}\n"])
+    installed = set()
+    if installed_result and installed_result.returncode == 0:
+        for installed_line in installed_result.stdout.splitlines():
+            fields = installed_line.split("\t", 1)
+            if len(fields) == 2 and fields[1].startswith("ii"):
+                installed.add(fields[0])
     rows = []
     for line in result.stdout.splitlines():
         match = re.match(r"^(\S+)\s+-\s+(.*)$", line)

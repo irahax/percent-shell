@@ -50,6 +50,8 @@ SKIP_PACKAGES=0
 SKIP_SYSTEM=0
 SKIP_PLUGINS=0
 SKIP_EXTRAS=0
+WATCH=0
+RESTORE=0
 COMMAND=install
 COMMAND_SET=0
 while (( $# )); do
@@ -65,7 +67,8 @@ while (( $# )); do
         --skip-extras) SKIP_EXTRAS=1 ;;
         -n|--dry-run) DRY=1 ;;
         --noconfirm) ;;
-        --watch|--restore) die "$1 is supported by sync only; run ./setup sync $1" ;;
+        --watch) WATCH=1 ;;
+        --restore) RESTORE=1 ;;
         --aur-helper|--aur-helper=*) die "APT does not use an AUR helper" ;;
         -*) die "unknown option: $1" ;;
         *) die "unexpected argument: $1" ;;
@@ -78,6 +81,8 @@ native_sync() {
     (( SHELL_ONLY )) && mode=--shell-only
     local -a args=(sync "$mode")
     (( DRY )) && args+=(--dry-run)
+    (( WATCH )) && args+=(--watch)
+    (( RESTORE )) && args+=(--restore)
     PERCENT_SETUP_NATIVE=1 "$REPO/setup" "${args[@]}"
 }
 
