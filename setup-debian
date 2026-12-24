@@ -5,6 +5,8 @@ set -Eeuo pipefail
 REPO=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 MANIFEST="$REPO/packages/debian.txt"
 OPTIONAL="$REPO/packages/debian-optional.txt"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/percent-shell"
+SYSTEM_MANIFEST="$STATE_DIR/debian-system-files.tsv"
 
 usage() {
     cat <<'EOF'
@@ -84,6 +86,49 @@ native_sync() {
     (( WATCH )) && args+=(--watch)
     (( RESTORE )) && args+=(--restore)
     PERCENT_SETUP_NATIVE=1 "$REPO/setup" "${args[@]}"
+}
+
+native_install() {
+    local mode=--full
+    (( SHELL_ONLY )) && mode=--shell-only
+    local -a args=(install "$mode" --skip-packages --skip-system --skip-plugins --skip-extras)
+    (( DRY )) && args+=(--dry-run)
+    (( RESTORE )) && args+=(--restore)
+    PERCENT_SETUP_NATIVE=1 "$REPO/setup" "${args[@]}"
+}
+
+pull_sources() {
+    if git -C "$REPO" rev-parse --abbrev-ref '@{upstream}' >/dev/null 2>&1; then
+        say "updating Percent Shell source"
+        git -C "$REPO" pull --autostash --ff-only
+    else
+        say "no Git upstream configured; using the checked-out source"
+    fi
+}
+
+run_optional_integrations() {
+    (( SKIP_EXTRAS || SHELL_ONLY )) && return 0
+    local verb available
+    for verb in defaults cursors nautilus vscodium vesktop spotify; do
+        available=0
+        case "$verb" in
+            defaults) command -v xdg-mime >/dev/null && command -v gsettings >/dev/null && available=1 ;;
+            cursors) command -v hyprcursor-util >/dev/null && available=1 ;;
+            nautilus) command -v nautilus >/dev/null && command -v gsettings >/dev/null && available=1 ;;
+            vscodium) command -v codium >/dev/null && available=1 ;;
+            vesktop) command -v vesktop >/dev/null && available=1 ;;
+            spotify) command -v spicetify >/dev/null && [[ -f /opt/spotify/Apps/xpui.spa ]] && available=1 ;;
+        esac
+        if (( available )); then
+            if PERCENT_SETUP_NATIVE=1 "$REPO/setup" "$verb"; then
+                say "configured optional integration: $verb"
+            else
+                say "optional integration skipped or incomplete: $verb"
+            fi
+        else
+            say "optional integration unavailable: $verb"
+        fi
+    done
 }
 
 check_runtime() {
@@ -167,6 +212,8 @@ copy_system_assets() {
             else
                 mode=$(stat -c '%a' "$file")
                 "${SUDO[@]}" install -D -m "$mode" "$file" "$destination"
+                mkdir -p "$STATE_DIR"
+                printf '%s\t%s\n' "$(sha256sum "$destination" | cut -d' ' -f1)" "$destination" >> "$SYSTEM_MANIFEST"
                 say "installed /$relative"
             fi
         done < <(find "$source" -type f -print0)
@@ -174,6 +221,97 @@ copy_system_assets() {
     say "skipped Arch-only mkinitcpio and face-unlock PAM configuration"
     say "existing display-manager selection was not changed"
 }
+
+
+
+remove_system_assets() {
+    [[ -f $SYSTEM_MANIFEST ]] || {
+        say "no Debian system-file manifest; nothing to remove from /"
+        return 0
+    }
+    local expected path current
+    local kept=0 removed=0
+    while IFS=
+    printf '  Distribution: %s\n' "${PRETTY_NAME:-unknown}"
+    printf '  Package backend: APT\n'
+    if command -v hyprctl >/dev/null; then printf '  Hyprland: %s\n' "$(hyprctl version 2>/dev/null | head -1)"; else printf '  Hyprland: missing\n'; fi
+    if command -v qs >/dev/null || command -v quickshell >/dev/null; then printf '  Quickshell: present\n'; else printf '  Quickshell: missing\n'; fi
+    command -v hyprpm >/dev/null || printf '  Optional hyprpm plugins: unavailable\n'
+    printf '  AUR: not used on Debian\n'
+    printf '  Face unlock: not yet ported\n'
+    printf '  Camera effects: kernel-module and MediaPipe port pending\n'
+    printf '  Plymouth: theme files only; initramfs integration pending\n'
+}
+
+if (( WATCH )) && [[ "$COMMAND" != sync ]]; then
+    die "--watch is available only with the sync command"
+fi
+
+case "$COMMAND" in
+    help|-h|--help) usage ;;
+    check) PERCENT_SETUP_NATIVE=1 "$REPO/setup" check ;;
+    sync) native_sync ;;
+    packages)
+        (( DRY )) || "${SUDO[@]}" apt-get update
+        install_manifest "$MANIFEST" required
+        (( SKIP_EXTRAS )) || install_manifest "$OPTIONAL" optional
+        ;;
+    system) copy_system_assets ;;
+    plugins)
+        check_runtime
+        if command -v hyprpm >/dev/null; then PERCENT_SETUP_NATIVE=1 "$REPO/setup" plugins
+        else say "hyprpm is unavailable; optional plugins skipped"; fi
+        ;;
+    report) report ;;
+    uninstall)
+        PERCENT_SETUP_NATIVE=1 "$REPO/setup" uninstall
+        remove_system_assets
+        say "APT packages were left installed; shared system packages are not removed."
+        ;;
+    install|update)
+        check_runtime
+        if [[ "$COMMAND" == update ]] && (( ! DRY )); then
+            pull_sources
+        fi
+        (( SKIP_PACKAGES )) || install_packages
+        native_install
+        if (( ! SHELL_ONLY && ! SKIP_SYSTEM )); then copy_system_assets; fi
+        if (( ! SKIP_PLUGINS && ! SHELL_ONLY )); then
+            if command -v hyprpm >/dev/null; then PERCENT_SETUP_NATIVE=1 "$REPO/setup" plugins
+            else say "hyprpm is unavailable; optional plugins skipped"; fi
+        fi
+        run_optional_integrations
+        say "Percent Shell installation files synced. Restart the Quickshell session to apply everything."
+        ;;
+esac
+\t' read -r expected path; do
+        [[ -n $expected && -n $path ]] || continue
+        if [[ ! -f $path ]]; then
+            say "already absent: $path"
+            continue
+        fi
+        current=$(sha256sum "$path" | cut -d' ' -f1)
+        if [[ $current != "$expected" ]]; then
+            say "kept modified system file: $path"
+            kept=$((kept + 1))
+            continue
+        fi
+        if (( DRY )); then
+            say "would remove: $path"
+        elif (( EUID == 0 )); then
+            rm -f -- "$path"
+            removed=$((removed + 1))
+        else
+            sudo rm -f -- "$path"
+            removed=$((removed + 1))
+        fi
+    done < "$SYSTEM_MANIFEST"
+    if (( ! DRY )); then
+        rm -f "$SYSTEM_MANIFEST"
+    fi
+    say "system files removed: $removed; modified files kept: $kept"
+}
+
 
 report() {
     printf 'Percent Shell Debian compatibility\n'
