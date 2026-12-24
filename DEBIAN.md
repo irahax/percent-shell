@@ -46,8 +46,12 @@ automatically installed dependencies instead. Arch retains pacman/AUR behavior.
   Hyprland headers and hyprpm.
 - Face unlock: the upstream PAM module is not installed or enabled by this port.
 - Camera effects: v4l2loopback DKMS and MediaPipe need kernel/Python ABI validation.
-- Plymouth: theme assets are copied, but initramfs and bootloader changes are
-  intentionally manual.
+- Plymouth: run ./setup splash after installing the system assets. It selects
+  the Percent theme, rebuilds initramfs, and adds the splash argument to GRUB
+  when a GRUB configuration is present. Non-GRUB bootloaders need a manual
+  splash kernel argument.
+- Virtual machines: Quickemu and OVMF are available from Debian repositories
+  and are included as optional dependencies.
 - Optional applications absent from configured Debian repositories are skipped.
 
 This is an active compatibility port, not a claim that every optional upstream

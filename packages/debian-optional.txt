@@ -10,3 +10,6 @@ bash-language-server
 hyprpicker
 hyprsunset
 mpvpaper
+
+quickemu
+ovmf

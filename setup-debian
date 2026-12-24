@@ -24,6 +24,7 @@ Commands:
   packages      install required and optional APT dependencies
   system        install Debian-safe system assets
   plugins       build optional Hyprland plugins when supported
+  splash        enable the Percent Plymouth theme and rebuild initramfs
   report        show integration availability and known limitations
   check         run the upstream syntax checks
   uninstall     remove unchanged Percent Shell files and tracked system assets
@@ -74,7 +75,7 @@ COMMAND_SET=0
 
 while (( $# )); do
     case "$1" in
-        install|update|sync|packages|system|plugins|report|check|uninstall|help|-h|--help)
+        install|update|sync|packages|system|plugins|splash|report|check|uninstall|help|-h|--help)
             (( COMMAND_SET == 0 )) || die "only one command may be specified"
             COMMAND=$1
             COMMAND_SET=1
@@ -289,6 +290,75 @@ run_optional_integrations() {
     done
 }
 
+
+
+configure_splash() {
+    local theme_file=/usr/share/plymouth/themes/impasto/impasto.plymouth
+    [[ -f $theme_file ]] || die "Percent Plymouth theme is not installed; run ./setup system first"
+    command -v plymouth-set-default-theme >/dev/null || die "plymouth-set-default-theme is missing; install plymouth"
+    command -v update-initramfs >/dev/null || die "update-initramfs is missing; install initramfs-tools"
+
+    if (( DRY )); then
+        say "would select the Percent Plymouth theme"
+        say "would rebuild all installed initramfs images"
+        if [[ -f /etc/default/grub ]] && command -v update-grub >/dev/null; then
+            say "would add splash to GRUB_CMDLINE_LINUX_DEFAULT and regenerate GRUB"
+        else
+            say "would leave non-GRUB bootloader configuration unchanged"
+        fi
+        return 0
+    fi
+
+    "§{SUDO[@]}" plymouth-set-default-theme impasto
+    "§{SUDO[@]}" update-initramfs -u -k all
+
+    if [[ -f /etc/default/grub ]] && command -v update-grub >/dev/null; then
+        "§{SUDO[@]}" cp -n /etc/default/grub /etc/default/grub.percent-shell.bak
+        "§{SUDO[@]}" python3 - /etc/default/grub <<'PYTHON'
+import re
+import sys
+
+path = sys.argv[1]
+with open(path, encoding="utf-8") as handle:
+    lines = handle.readlines()
+
+pattern = re.compile(r"""^(\\s*GRUB_CMDLINE_LINUX_DEFAULT\\s*=\\s*)(["'])(.*?)(\\2)(\\s*(?:#.*)?)$""")
+found = False
+changed = False
+
+for index, original in enumerate(lines):
+    line = original.rstrip("\\n")
+    match = pattern.match(line)
+    if not match:
+        continue
+    found = True
+    args = match.group(3).split()
+    if "splash" not in args:
+        args.append("splash")
+        lines[index] = (
+            match.group(1) + match.group(2) + " ".join(args)
+            + match.group(4) + match.group(5) + "\\n"
+        )
+        changed = True
+    break
+
+if not found:
+    lines.append('GRUB_CMDLINE_LINUX_DEFAULT="splash"\\n')
+    changed = True
+
+if changed:
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.writelines(lines)
+PYTHON
+        "§{SUDO[@]}" update-grub
+        say "GRUB updated; backup: /etc/default/grub.percent-shell.bak"
+    else
+        say "No GRUB config found. Add the splash kernel argument in your bootloader if it is not GRUB."
+    fi
+
+    say "Percent Plymouth theme selected and initramfs rebuilt."
+}
+
 report() {
     printf 'Percent Shell Debian compatibility\n'
     printf '  Distribution: %s\n' "${PRETTY_NAME:-unknown}"
@@ -309,7 +379,11 @@ report() {
     printf '  AUR: not used on Debian\n'
     printf '  Face unlock: not yet ported\n'
     printf '  Camera effects: kernel-module and MediaPipe port pending\n'
-    printf '  Plymouth: theme files only; initramfs integration pending\n'
+    if command -v plymouth-set-default-theme >/dev/null && command -v update-initramfs >/dev/null; then
+        printf '  Plymouth: ready; run ./setup splash to activate the theme\n'
+    else
+        printf '  Plymouth: required tools unavailable\n'
+    fi
 }
 
 case "$COMMAND" in
@@ -337,6 +411,9 @@ case "$COMMAND" in
         else
             say "hyprpm is unavailable; optional plugins skipped"
         fi
+        ;;
+    splash)
+        configure_splash
         ;;
     report)
         report
