@@ -25,6 +25,7 @@ import hashlib
 import json
 import os
 import re
+import signal
 import shutil
 import subprocess
 import sys
@@ -44,7 +45,8 @@ WALLPAPERS_DIR = os.path.join(XDG_DATA_HOME, "wallpapers")
 # mpvpaper over the still awww shows.
 # One frame of each video, for the palette and for everything that draws the
 # wallpaper as a picture (the lock, the overview, the arranging desk).
-POSTERS_DIR = os.path.join(XDG_CACHE_HOME, "impasto", "posters")
+POSTERS_DIR = os.path.join(XDG_CACHE_HOME, "percent-shell", "posters")
+LEGACY_POSTERS_DIR = os.path.join(XDG_CACHE_HOME, "impasto", "posters")
 STATE_DIR = os.path.join(XDG_STATE_HOME, "quickshell")
 STATE_FILE = os.path.join(STATE_DIR, "state.json")
 TERMINAL_PALETTE_FILE = os.path.join(STATE_DIR, "kitty-palette.conf")
@@ -56,6 +58,7 @@ TERMINAL_GROUND_FILE = os.path.join(STATE_DIR, "kitty-ground.conf")
 # instance. Reaching none is fine: new terminals read the fragment anyway.
 XDG_RUNTIME_DIR = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
 KITTY_SOCKETS = os.path.join(XDG_RUNTIME_DIR, "kitty.sock*")
+SWAYBG_PID_FILE = os.path.join(XDG_RUNTIME_DIR, "percent-shell-swaybg.pid")
 
 # The terminal background: the accent scaled towards black, so it follows the
 # wallpaper and always stays dark. The palette's own background is not used
@@ -449,6 +452,67 @@ def get_current_motion():
     return motion if os.path.isfile(motion) else ""
 
 
+def swaybg_pid():
+    """Return the PID of the swaybg process started by this shell, if alive."""
+    try:
+        with open(SWAYBG_PID_FILE, encoding="ascii") as handle:
+            pid = int(handle.read().strip())
+        os.kill(pid, 0)
+        return pid
+    except ProcessLookupError:
+        try:
+            os.unlink(SWAYBG_PID_FILE)
+        except OSError:
+            pass
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def stop_swaybg():
+    """Stop only the swaybg process owned by Percent Shell."""
+    pid = swaybg_pid()
+    if pid is not None:
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        except OSError as error:
+            sys.stderr.write(f"Cannot stop the previous swaybg process: {error}\n")
+    try:
+        os.unlink(SWAYBG_PID_FILE)
+    except OSError:
+        pass
+
+
+def start_swaybg(image_path):
+    """Apply a static wallpaper with Debian's swaybg when awww is unavailable."""
+    if not shutil.which("swaybg"):
+        sys.stderr.write("Neither awww nor swaybg is installed; no wallpaper backend is available\n")
+        return False
+    if not os.path.isfile(image_path):
+        sys.stderr.write(f"Wallpaper not found: {image_path}\n")
+        return False
+    stop_swaybg()
+    try:
+        process = subprocess.Popen(
+            ["swaybg", "-i", image_path, "-m", "fill"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        os.makedirs(os.path.dirname(SWAYBG_PID_FILE), exist_ok=True)
+        temporary = SWAYBG_PID_FILE + ".tmp"
+        with open(temporary, "w", encoding="ascii") as handle:
+            handle.write(str(process.pid))
+        os.replace(temporary, SWAYBG_PID_FILE)
+        return True
+    except OSError as error:
+        sys.stderr.write(f"swaybg failed: {error}\n")
+        return False
+
+
 def get_current_wallpaper():
     state = load_state()
     stored = state.get("currentWallpaper")
@@ -552,6 +616,12 @@ def poster_of(video):
     if not shutil.which("ffmpeg"):
         sys.stderr.write("ffmpeg not found; a video wallpaper needs it for its palette\n")
         return ""
+    if os.path.isdir(LEGACY_POSTERS_DIR) and not os.path.exists(POSTERS_DIR):
+        os.makedirs(os.path.dirname(POSTERS_DIR), exist_ok=True)
+        try:
+            shutil.move(LEGACY_POSTERS_DIR, POSTERS_DIR)
+        except OSError as error:
+            sys.stderr.write(f"Cannot migrate the previous poster cache: {error}\\n")
     os.makedirs(POSTERS_DIR, exist_ok=True)
     try:
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-frames:v", "1", poster],
@@ -4003,6 +4073,7 @@ def set_wallpaper(chosen, transition="wipe"):
     stop_motion()
 
     if shutil.which("awww"):
+        stop_swaybg()
         if transition not in WALLPAPER_TRANSITIONS:
             transition = "wipe"
         command = ["awww", "img", image_path, "--transition-type", transition,
@@ -4016,6 +4087,14 @@ def set_wallpaper(chosen, transition="wipe"):
             stderr = result.stderr.decode(errors="replace").strip()
             sys.stderr.write(f"awww failed: {stderr or f'exit {result.returncode}'}\n")
             return False
+    elif shutil.which("swaybg"):
+        if transition not in ("none", ""):
+            sys.stderr.write("swaybg fallback: wallpaper transitions are unavailable; applying a static wallpaper\n")
+        if not start_swaybg(image_path):
+            return False
+    else:
+        sys.stderr.write("No supported wallpaper daemon found (install awww or swaybg)\n")
+        return False
 
     if motion:
         start_motion(motion, delay=1)
@@ -4041,6 +4120,14 @@ def restore_wallpaper():
     (the caller retries; at login this races awww-daemon's startup).
     """
     if not shutil.which("awww"):
+        current = get_current_wallpaper()
+        if not current:
+            return 0
+        if swaybg_pid() is None and not start_swaybg(current):
+            return 1
+        motion = get_current_motion()
+        if motion and not motion_running():
+            start_motion(motion)
         return 0
     try:
         result = subprocess.run(["awww", "query"],

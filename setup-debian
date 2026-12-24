@@ -1,0 +1,463 @@
+#!/usr/bin/env bash
+# Percent Shell — native Debian/Ubuntu setup entry point.
+set -Eeuo pipefail
+
+REPO=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+MANIFEST="$REPO/packages/debian.txt"
+OPTIONAL="$REPO/packages/debian-optional.txt"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/percent-shell"
+SYSTEM_MANIFEST="$STATE_DIR/debian-system-files.tsv"
+
+die() { printf 'percent-setup: %s\n' "$*" >&2; exit 1; }
+say() { printf '  %s\n' "$*"; }
+
+system_command() {
+    local name=$1 path
+    if command -v "$name" >/dev/null 2>&1; then
+        command -v "$name"
+        return 0
+    fi
+    for path in "/usr/sbin/$name" "/sbin/$name" "/usr/local/sbin/$name"; do
+        if [[ -x $path ]]; then
+            printf '%s\n' "$path"
+            return 0
+        fi
+    done
+    return 1
+}
+
+usage() {
+    cat <<'EOF'
+Percent Shell · Debian setup
+
+Usage: ./setup [command] [options]
+
+Commands:
+  install       install dependencies, the complete user setup and system assets
+  update        pull the current branch and apply the Debian setup
+  sync          safely synchronize user configuration
+  packages      install required and optional APT dependencies
+  system        install Debian-safe system assets
+  plugins       build optional Hyprland plugins when supported
+  splash        enable the Percent Plymouth theme and rebuild initramfs
+  report        show integration availability and known limitations
+  check         run the upstream syntax checks
+  uninstall     remove unchanged Percent Shell files and tracked system assets
+  help          show this help
+
+Options:
+  --shell-only       install only the shell and Hyprland user configuration
+  --full             include the complete user configuration (default)
+  --skip-packages    do not install APT dependencies
+  --skip-system      do not install system assets
+  --skip-plugins     do not build optional Hyprland plugins
+  --skip-extras      do not install optional packages or configure app themes
+  --dry-run          simulate package installation and file synchronization
+  --watch            keep synchronizing files (sync command only)
+  --restore          restore previously removed managed files
+
+APT replaces pacman on Debian. The AUR is not used.
+Hyprland 0.56 or newer and a compatible Quickshell are required.
+EOF
+}
+
+[[ -r /etc/os-release ]] || die "/etc/os-release is missing"
+. /etc/os-release
+ids=" ${ID:-} ${ID_LIKE:-} "
+case "$ids" in
+    *" debian "*|*" ubuntu "*) ;;
+    *) die "Debian or Ubuntu is required; found ${PRETTY_NAME:-unknown}" ;;
+esac
+command -v apt-get >/dev/null || die "apt-get is required"
+command -v dpkg-query >/dev/null || die "dpkg-query is required"
+
+SUDO=()
+if (( EUID != 0 )); then
+    command -v sudo >/dev/null || die "sudo is required (or run as root)"
+    SUDO=(sudo)
+fi
+
+DRY=0
+SHELL_ONLY=0
+SKIP_PACKAGES=0
+SKIP_SYSTEM=0
+SKIP_PLUGINS=0
+SKIP_EXTRAS=0
+WATCH=0
+RESTORE=0
+COMMAND=install
+COMMAND_SET=0
+
+while (( $# )); do
+    case "$1" in
+        install|update|sync|packages|system|plugins|splash|report|check|uninstall|help|-h|--help)
+            (( COMMAND_SET == 0 )) || die "only one command may be specified"
+            COMMAND=$1
+            COMMAND_SET=1
+            ;;
+        --shell-only) SHELL_ONLY=1 ;;
+        --full) SHELL_ONLY=0 ;;
+        --skip-packages) SKIP_PACKAGES=1 ;;
+        --skip-system) SKIP_SYSTEM=1 ;;
+        --skip-plugins) SKIP_PLUGINS=1 ;;
+        --skip-extras) SKIP_EXTRAS=1 ;;
+        -n|--dry-run) DRY=1 ;;
+        --noconfirm) ;;
+        --watch) WATCH=1 ;;
+        --restore) RESTORE=1 ;;
+        --aur-helper|--aur-helper=*) die "APT does not use an AUR helper" ;;
+        -*) die "unknown option: $1" ;;
+        *) die "unexpected argument: $1" ;;
+    esac
+    shift
+done
+
+if (( WATCH )) && [[ "$COMMAND" != sync ]]; then
+    die "--watch is available only with the sync command"
+fi
+
+native_sync() {
+    local mode=--full
+    (( SHELL_ONLY )) && mode=--shell-only
+    local -a args=(sync "$mode")
+    (( DRY )) && args+=(--dry-run)
+    (( WATCH )) && args+=(--watch)
+    (( RESTORE )) && args+=(--restore)
+    PERCENT_SETUP_NATIVE=1 "$REPO/setup" "${args[@]}"
+}
+
+native_install() {
+    local mode=--full
+    (( SHELL_ONLY )) && mode=--shell-only
+    local -a args=(install "$mode" --skip-packages --skip-system --skip-plugins --skip-extras)
+    (( DRY )) && args+=(--dry-run)
+    (( RESTORE )) && args+=(--restore)
+    PERCENT_SETUP_NATIVE=1 "$REPO/setup" "${args[@]}"
+}
+
+pull_sources() {
+    if git -C "$REPO" rev-parse --abbrev-ref '@{upstream}' >/dev/null 2>&1; then
+        say "updating Percent Shell source"
+        git -C "$REPO" pull --autostash --ff-only
+    else
+        say "no Git upstream configured; using the checked-out source"
+    fi
+}
+
+check_runtime() {
+    command -v hyprctl >/dev/null || die "Hyprland >= 0.56 is required"
+    local version_json version clean
+    version_json=$(hyprctl version -j 2>/dev/null || true)
+    version=$(python3 -c 'import json,sys; d=json.loads(sys.argv[1] or "{}"); print(d.get("version") or d.get("tag") or "")' "$version_json" 2>/dev/null || true)
+    clean=${version#v}
+    clean=${clean%%-*}
+    if [[ -z $clean ]] || ! dpkg --compare-versions "$clean" ge 0.56; then
+        die "Hyprland ${version:-unknown} is below 0.56; no changes were made"
+    fi
+    command -v qs >/dev/null || command -v quickshell >/dev/null || die "Quickshell is missing"
+}
+
+manifest_names() {
+    [[ -f $1 ]] || return 0
+    awk '{ sub(/#.*/, ""); for (i = 1; i <= NF; i++) print $i }' "$1"
+}
+
+install_manifest() {
+    local file=$1 label=$2 pkg cache
+    local -a requested=() missing=() unavailable=()
+    mapfile -t requested < <(manifest_names "$file")
+    (("${#requested[@]}")) || return 0
+
+    cache=$(mktemp)
+    apt-cache pkgnames >"$cache" || {
+        rm -f "$cache"
+        die "APT indexes are unavailable; run apt-get update"
+    }
+
+    for pkg in "${requested[@]}"; do
+        if ! grep -Fxq "$pkg" "$cache"; then
+            unavailable+=("$pkg")
+        elif ! dpkg-query -W -f='${db:Status-Abbrev}' "$pkg" 2>/dev/null | grep -q '^ii'; then
+            missing+=("$pkg")
+        fi
+    done
+    rm -f "$cache"
+
+    if (("${#unavailable[@]}")); then
+        say "not found in configured repositories (skipped): ${unavailable[*]}"
+    fi
+    if (("${#missing[@]}")); then
+        say "installing ${#missing[@]} $label packages"
+        if (( DRY )); then
+            "${SUDO[@]}" apt-get -s install --no-install-recommends -- "${missing[@]}"
+        else
+            "${SUDO[@]}" apt-get install -y --no-install-recommends -- "${missing[@]}"
+        fi
+    else
+        say "all available $label packages are installed"
+    fi
+}
+
+install_packages() {
+    if (( DRY )); then
+        say "dry run: APT package indexes are not refreshed"
+    else
+        "${SUDO[@]}" apt-get update
+    fi
+    install_manifest "$MANIFEST" required
+    (( SKIP_EXTRAS )) || install_manifest "$OPTIONAL" optional
+}
+
+copy_system_assets() {
+    local -a roots=(
+        system/etc/modules-load.d
+        system/etc/systemd/logind.conf.d
+        system/etc/udev/rules.d
+        system/etc/sddm.conf.d
+        system/usr/share/sddm/themes
+        system/usr/share/plymouth/themes
+        system/usr/share/polkit-1/actions
+        system/usr/lib/impasto/avatar
+    )
+    local root source file relative destination mode digest
+    for root in "${roots[@]}"; do
+        source="$REPO/$root"
+        [[ -d $source ]] || continue
+        while IFS= read -r -d '' file; do
+            relative=${file#"$REPO/system/"}
+            destination="/$relative"
+            if [[ -e $destination || -L $destination ]]; then
+                say "kept existing /$relative"
+            elif (( DRY )); then
+                say "would install /$relative"
+            else
+                mode=$(stat -c '%a' "$file")
+                digest=$(sha256sum "$file" | cut -d' ' -f1)
+                "${SUDO[@]}" install -D -m "$mode" "$file" "$destination"
+                mkdir -p "$STATE_DIR"
+                printf '%s\t%s\n' "$digest" "$destination" >> "$SYSTEM_MANIFEST"
+                say "installed /$relative"
+            fi
+        done < <(find "$source" -type f -print0)
+    done
+    say "skipped Arch-only mkinitcpio and face-unlock PAM configuration"
+    say "existing display-manager selection was not changed"
+}
+
+remove_system_assets() {
+    [[ -f $SYSTEM_MANIFEST ]] || {
+        say "no Debian system-file manifest; nothing to remove from /"
+        return 0
+    }
+    local expected path current
+    local kept=0 removed=0
+    while IFS=$'\t' read -r expected path; do
+        [[ -n $expected && -n $path ]] || continue
+        if [[ ! -f $path ]]; then
+            say "already absent: $path"
+            continue
+        fi
+        current=$("${SUDO[@]}" sha256sum "$path" | cut -d' ' -f1)
+        if [[ $current != "$expected" ]]; then
+            say "kept modified system file: $path"
+            kept=$((kept + 1))
+            continue
+        fi
+        if (( DRY )); then
+            say "would remove: $path"
+        else
+            "${SUDO[@]}" rm -f -- "$path"
+            removed=$((removed + 1))
+        fi
+    done < "$SYSTEM_MANIFEST"
+
+    if (( ! DRY )); then
+        rm -f "$SYSTEM_MANIFEST"
+    fi
+    say "system files removed: $removed; modified files kept: $kept"
+}
+
+run_optional_integrations() {
+    (( SKIP_EXTRAS || SHELL_ONLY )) && return 0
+    local verb available
+    local -a extra_args=()
+    (( DRY )) && extra_args+=(--dry-run)
+
+    for verb in defaults cursors nautilus vscodium vesktop spotify; do
+        available=0
+        case "$verb" in
+            defaults) command -v xdg-mime >/dev/null && command -v gsettings >/dev/null && available=1 ;;
+            cursors) command -v hyprcursor-util >/dev/null && available=1 ;;
+            nautilus) command -v nautilus >/dev/null && command -v gsettings >/dev/null && available=1 ;;
+            vscodium) command -v codium >/dev/null && available=1 ;;
+            vesktop) command -v vesktop >/dev/null && available=1 ;;
+            spotify) command -v spicetify >/dev/null && [[ -f /opt/spotify/Apps/xpui.spa ]] && available=1 ;;
+        esac
+        if (( available )); then
+            if PERCENT_SETUP_NATIVE=1 "$REPO/setup" "$verb" "${extra_args[@]}"; then
+                say "configured optional integration: $verb"
+            else
+                say "optional integration skipped or incomplete: $verb"
+            fi
+        else
+            say "optional integration unavailable: $verb"
+        fi
+    done
+}
+
+
+
+configure_splash() {
+    local theme_file=/usr/share/plymouth/themes/impasto/impasto.plymouth
+    local plymouth_tool initramfs_tool grub_tool
+    [[ -f $theme_file ]] || die "Percent Plymouth theme is not installed; run ./setup system first"
+    plymouth_tool=$(system_command plymouth-set-default-theme) || die "plymouth-set-default-theme is missing; install plymouth"
+    initramfs_tool=$(system_command update-initramfs) || die "update-initramfs is missing; install initramfs-tools"
+    grub_tool=$(system_command update-grub 2>/dev/null || true)
+
+    if (( DRY )); then
+        say "would select the Percent Plymouth theme"
+        say "would rebuild all installed initramfs images"
+        if [[ -f /etc/default/grub && -n $grub_tool ]]; then
+            say "would add splash to GRUB_CMDLINE_LINUX_DEFAULT and regenerate GRUB"
+        else
+            say "would leave non-GRUB bootloader configuration unchanged"
+        fi
+        return 0
+    fi
+
+    "${SUDO[@]}" "$plymouth_tool" impasto
+    "${SUDO[@]}" "$initramfs_tool" -u -k all
+
+    if [[ -f /etc/default/grub && -n $grub_tool ]]; then
+        "${SUDO[@]}" cp -n /etc/default/grub /etc/default/grub.percent-shell.bak
+        "${SUDO[@]}" python3 - /etc/default/grub <<'PYTHON'
+import re
+import sys
+
+path = sys.argv[1]
+with open(path, encoding="utf-8") as handle:
+    lines = handle.readlines()
+
+pattern = re.compile(r"""^(\s*GRUB_CMDLINE_LINUX_DEFAULT\s*=\s*)([\"'])(.*?)(\2)(\s*(?:#.*)?)$""")
+found = False
+changed = False
+
+for index, original in enumerate(lines):
+    line = original.rstrip("\n")
+    match = pattern.match(line)
+    if not match:
+        continue
+    found = True
+    args = match.group(3).split()
+    if "splash" not in args:
+        args.append("splash")
+        lines[index] = (
+            match.group(1) + match.group(2) + " ".join(args)
+            + match.group(4) + match.group(5) + "\n"
+        )
+        changed = True
+    break
+
+if not found:
+    lines.append('GRUB_CMDLINE_LINUX_DEFAULT="splash"\n')
+    changed = True
+
+if changed:
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.writelines(lines)
+PYTHON
+        "${SUDO[@]}" "$grub_tool"
+        say "GRUB updated; backup: /etc/default/grub.percent-shell.bak"
+    else
+        say "No GRUB config found. Add the splash kernel argument in your bootloader if it is not GRUB."
+    fi
+
+    say "Percent Plymouth theme selected and initramfs rebuilt."
+}
+
+report() {
+    printf 'Percent Shell Debian compatibility\n'
+    printf '  Distribution: %s\n' "${PRETTY_NAME:-unknown}"
+    printf '  Package backend: APT\n'
+    if command -v hyprctl >/dev/null; then
+        printf '  Hyprland: %s\n' "$(hyprctl version 2>/dev/null | head -1)"
+    else
+        printf '  Hyprland: missing\n'
+    fi
+    if command -v qs >/dev/null || command -v quickshell >/dev/null; then
+        printf '  Quickshell: present\n'
+    else
+        printf '  Quickshell: missing\n'
+    fi
+    command -v hyprpm >/dev/null || printf '  Optional hyprpm plugins: unavailable\n'
+    printf '  Wallpaper: swaybg static fallback; awww enables transitions\n'
+    printf '  Animated wallpaper: mpvpaper when installed\n'
+    printf '  AUR: not used on Debian\n'
+    printf '  Face unlock: not yet ported\n'
+    printf '  Camera effects: kernel-module and MediaPipe port pending\n'
+    if system_command plymouth-set-default-theme >/dev/null 2>&1 && system_command update-initramfs >/dev/null 2>&1; then
+        printf '  Plymouth: ready; run ./setup splash to activate the theme\n'
+    else
+        printf '  Plymouth: required tools unavailable\n'
+    fi
+}
+
+case "$COMMAND" in
+    help|-h|--help)
+        usage
+        ;;
+    check)
+        PERCENT_SETUP_NATIVE=1 "$REPO/setup" check
+        ;;
+    sync)
+        native_sync
+        ;;
+    packages)
+        (( DRY )) || "${SUDO[@]}" apt-get update
+        install_manifest "$MANIFEST" required
+        (( SKIP_EXTRAS )) || install_manifest "$OPTIONAL" optional
+        ;;
+    system)
+        copy_system_assets
+        ;;
+    plugins)
+        check_runtime
+        if command -v hyprpm >/dev/null; then
+            PERCENT_SETUP_NATIVE=1 "$REPO/setup" plugins
+        else
+            say "hyprpm is unavailable; optional plugins skipped"
+        fi
+        ;;
+    splash)
+        configure_splash
+        ;;
+    report)
+        report
+        ;;
+    uninstall)
+        if (( DRY )); then PERCENT_SETUP_NATIVE=1 "$REPO/setup" uninstall --dry-run; else PERCENT_SETUP_NATIVE=1 "$REPO/setup" uninstall; fi
+        remove_system_assets
+        say "APT packages were left installed; shared system packages are not removed."
+        ;;
+    install|update)
+        check_runtime
+        if [[ "$COMMAND" == update ]] && (( ! DRY )); then
+            pull_sources
+        fi
+        (( SKIP_PACKAGES )) || install_packages
+        native_install
+        if (( ! SHELL_ONLY && ! SKIP_SYSTEM )); then
+            copy_system_assets
+        fi
+        if (( ! SKIP_PLUGINS && ! SHELL_ONLY )); then
+            if command -v hyprpm >/dev/null; then
+                PERCENT_SETUP_NATIVE=1 "$REPO/setup" plugins
+            else
+                say "hyprpm is unavailable; optional plugins skipped"
+            fi
+        fi
+        run_optional_integrations
+        say "Percent Shell installation files synced. Restart the Quickshell session to apply everything."
+        ;;
+esac

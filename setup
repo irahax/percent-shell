@@ -1717,6 +1717,7 @@ verb_check() {
 
     section bash
     bash -n setup
+    bash -n setup-debian
     say 'syntax ok'
 
     # Plain JSON only (the one .jsonc file is fastfetch's). A typo in the
@@ -2029,5 +2030,13 @@ main() {
         *)         fail "unknown command: $verb (./setup help)" ;;
     esac
 }
+
+# Debian-family systems use the native APT installer.
+if [[ "${PERCENT_SETUP_NATIVE:-0}" != 1 ]] && command -v apt-get >/dev/null 2>&1 && [[ -r /etc/os-release ]]; then
+    . /etc/os-release
+    case " ${ID:-} ${ID_LIKE:-} " in
+        *" debian "*|*" ubuntu "*) exec "$REPO/setup-debian" "$@" ;;
+    esac
+fi
 
 main "$@"

@@ -67,8 +67,18 @@ def login_shell(record):
 
 
 def packages():
-    """How many packages pacman has installed: one directory each in its
-    local database, the way fastfetch counts them. No pacman, no number."""
+    """Count installed dpkg packages on Debian, or local pacman entries on Arch."""
+    if os.path.isfile("/var/lib/dpkg/status") and shutil.which("dpkg-query"):
+        try:
+            result = subprocess.run(
+                ["dpkg-query", "-W", "-f=${db:Status-Abbrev}\n"],
+                capture_output=True, text=True, timeout=10,
+                env=dict(os.environ, LANG="C", LC_ALL="C"),
+            )
+            if result.returncode == 0:
+                return sum(1 for line in result.stdout.splitlines() if line.startswith("ii"))
+        except (OSError, subprocess.SubprocessError):
+            pass
     try:
         with os.scandir(PACMAN_LOCAL) as entries:
             return sum(1 for entry in entries if entry.is_dir())
