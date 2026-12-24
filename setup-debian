@@ -11,6 +11,21 @@ SYSTEM_MANIFEST="$STATE_DIR/debian-system-files.tsv"
 die() { printf 'percent-setup: %s\n' "$*" >&2; exit 1; }
 say() { printf '  %s\n' "$*"; }
 
+system_command() {
+    local name=$1 path
+    if command -v "$name" >/dev/null 2>&1; then
+        command -v "$name"
+        return 0
+    fi
+    for path in "/usr/sbin/$name" "/sbin/$name" "/usr/local/sbin/$name"; do
+        if [[ -x $path ]]; then
+            printf '%s\n' "$path"
+            return 0
+        fi
+    done
+    return 1
+}
+
 usage() {
     cat <<'EOF'
 Percent Shell · Debian setup
@@ -294,14 +309,16 @@ run_optional_integrations() {
 
 configure_splash() {
     local theme_file=/usr/share/plymouth/themes/impasto/impasto.plymouth
+    local plymouth_tool initramfs_tool grub_tool
     [[ -f $theme_file ]] || die "Percent Plymouth theme is not installed; run ./setup system first"
-    command -v plymouth-set-default-theme >/dev/null || die "plymouth-set-default-theme is missing; install plymouth"
-    command -v update-initramfs >/dev/null || die "update-initramfs is missing; install initramfs-tools"
+    plymouth_tool=$(system_command plymouth-set-default-theme) || die "plymouth-set-default-theme is missing; install plymouth"
+    initramfs_tool=$(system_command update-initramfs) || die "update-initramfs is missing; install initramfs-tools"
+    grub_tool=$(system_command update-grub 2>/dev/null || true)
 
     if (( DRY )); then
         say "would select the Percent Plymouth theme"
         say "would rebuild all installed initramfs images"
-        if [[ -f /etc/default/grub ]] && command -v update-grub >/dev/null; then
+        if [[ -f /etc/default/grub && -n $grub_tool ]]; then
             say "would add splash to GRUB_CMDLINE_LINUX_DEFAULT and regenerate GRUB"
         else
             say "would leave non-GRUB bootloader configuration unchanged"
@@ -309,12 +326,12 @@ configure_splash() {
         return 0
     fi
 
-    "§{SUDO[@]}" plymouth-set-default-theme impasto
-    "§{SUDO[@]}" update-initramfs -u -k all
+    "${SUDO[@]}" "$plymouth_tool" impasto
+    "${SUDO[@]}" "$initramfs_tool" -u -k all
 
-    if [[ -f /etc/default/grub ]] && command -v update-grub >/dev/null; then
-        "§{SUDO[@]}" cp -n /etc/default/grub /etc/default/grub.percent-shell.bak
-        "§{SUDO[@]}" python3 - /etc/default/grub <<'PYTHON'
+    if [[ -f /etc/default/grub && -n $grub_tool ]]; then
+        "${SUDO[@]}" cp -n /etc/default/grub /etc/default/grub.percent-shell.bak
+        "${SUDO[@]}" python3 - /etc/default/grub <<'PYTHON'
 import re
 import sys
 
@@ -322,7 +339,7 @@ path = sys.argv[1]
 with open(path, encoding="utf-8") as handle:
     lines = handle.readlines()
 
-pattern = re.compile(r"""^(\\s*GRUB_CMDLINE_LINUX_DEFAULT\\s*=\\s*)(["'])(.*?)(\\2)(\\s*(?:#.*)?)$""")
+pattern = re.compile(r"""^(\\s*GRUB_CMDLINE_LINUX_DEFAULT\\s*=\\s*)([\"'])(.*?)(\\2)(\\s*(?:#.*)?)$""")
 found = False
 changed = False
 
@@ -350,7 +367,7 @@ if changed:
     with open(path, "w", encoding="utf-8") as handle:
         handle.writelines(lines)
 PYTHON
-        "§{SUDO[@]}" update-grub
+        "${SUDO[@]}" "$grub_tool"
         say "GRUB updated; backup: /etc/default/grub.percent-shell.bak"
     else
         say "No GRUB config found. Add the splash kernel argument in your bootloader if it is not GRUB."
@@ -379,7 +396,7 @@ report() {
     printf '  AUR: not used on Debian\n'
     printf '  Face unlock: not yet ported\n'
     printf '  Camera effects: kernel-module and MediaPipe port pending\n'
-    if command -v plymouth-set-default-theme >/dev/null && command -v update-initramfs >/dev/null; then
+    if system_command plymouth-set-default-theme >/dev/null 2>&1 && system_command update-initramfs >/dev/null 2>&1; then
         printf '  Plymouth: ready; run ./setup splash to activate the theme\n'
     else
         printf '  Plymouth: required tools unavailable\n'
