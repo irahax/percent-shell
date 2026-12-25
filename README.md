@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src=".github/assets/banner.jpg" alt="Percent Shell" width="100%" />
+<sub>PERCENT LINUX ECOSYSTEM · DESKTOP LAYER</sub>
 
 <h1>Percent Shell</h1>
 
