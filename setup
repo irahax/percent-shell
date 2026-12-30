@@ -152,7 +152,7 @@ banner() {
     BANNERED=1
     printf '\n'
     mark
-    printf '\n  %sa desk for Arch Linux and Hyprland%s   %s%s%s\n\n' \
+    printf '\n  %sa Debian desktop for Hyprland%s   %s%s%s\n\n' \
         "$MUTED" "$OFF" "$FAINT" "$(version)" "$OFF"
 }
 

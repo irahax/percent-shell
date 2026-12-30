@@ -135,32 +135,17 @@ screen and the boot splash are the same design, before there is a session.
 
 ## Installation
 
-PercentShell supports Arch Linux and a native Debian/Ubuntu APT path. Both
-require Hyprland 0.56 or newer and a compatible Quickshell installation.
-
-On Debian 13 or Ubuntu:
+PercentShell targets Debian 13 and compatible Debian-family systems. The installer uses APT and Debian-safe system integration paths.
 
 ```bash
-git clone --branch debian-port https://github.com/irahax/percent-shell.git ~/percent-shell
+git clone --branch rebrand/percentshell https://github.com/irahax/percent-shell.git ~/percent-shell
 cd ~/percent-shell
 ./setup install
 ```
 
-The Debian installer uses APT, checks package availability, syncs the user
-configuration with backups, and skips Arch-only system files. It does not
-replace an existing display manager. See [DEBIAN.md](DEBIAN.md) for the
-compatibility boundaries and supported integrations.
+The current port requires Hyprland 0.56 or newer and a compatible Quickshell runtime. Debian 13 Trixie's available Hyprland 0.55.2 does not meet that requirement, so the installer stops before changing the system. Do not replace the compositor just to bypass this check.
 
-On Arch Linux, the upstream pacman/AUR path remains available:
-
-```bash
-git clone https://github.com/irahax/percent-shell.git ~/percent-shell
-cd ~/percent-shell
-./setup install
-```
-
-Run `./setup help` for commands and flags. The Debian and Arch installers
-share the same Quickshell desktop and safe file-sync mechanism.
+See [DEBIAN.md](DEBIAN.md) for requirements, installation workflow, and known limitations. The Debian port is under validation and a complete desktop installation has not yet been confirmed.
 
 <details>
 <summary><b>Flags</b></summary>

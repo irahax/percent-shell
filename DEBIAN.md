@@ -36,7 +36,7 @@ simulation for a read-only update count. Install/remove/upgrade operations
 are opened visibly in kitty.
 
 The AUR view is not used on Debian. The third installed-package filter displays
-automatically installed dependencies instead. Arch retains pacman/AUR behavior.
+automatically installed dependencies instead. The Debian package panel uses APT only; there is no AUR integration.
 
 ## Known port boundaries
 

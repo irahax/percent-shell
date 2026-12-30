@@ -1,7 +1,7 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   P A C K A G E S   S E R V I C E                                        │
-// │   installed, pending, and found · pacman and the AUR, read here          │
+// │   installed, pending, and found · Debian APT backend          │
 // │                                                                          │
 // │   github.com/andreumassanet/impasto                                      │
 // │                                                                          │
@@ -15,7 +15,7 @@ import Quickshell.Io
 
 // Backs the packages panel. Everything here is read-only (`packages.py` for
 // installed packages and search, `UpdatesService` for pending updates).
-// Install, Remove and Update run in a terminal so pacman's prompts, the
+// Install, Remove and Update run in a terminal so APT's prompts, the
 // password and the output stay visible; all lists refresh when it closes.
 //
 // No per-package upgrade: Arch does not support partial upgrades, so Update
@@ -37,7 +37,7 @@ Singleton {
     property string view: "find"
     property string query: ""
 
-    // "mine" (explicitly installed, `pacman -Qe`), "all" or "aur".
+    // "mine" (explicitly installed, `apt-mark showmanual`), "all" or "aur".
     property string installedFilter: "mine"
 
     readonly property var views: [
@@ -91,7 +91,7 @@ Singleton {
 
     // ── SEARCH ──────────────────────────────────────────────────────────────
     //
-    // Debounced 250 ms: each search is a pacman query plus an AUR request.
+    // Debounced 250 ms: each search is an APT repository query.
 
     property var found: []
     property string foundTerm: ""

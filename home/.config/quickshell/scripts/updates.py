@@ -66,7 +66,7 @@ def package_backend():
     ids = {values.get("ID", "").lower(), *values.get("ID_LIKE", "").lower().split()}
     if ids.intersection({"debian", "ubuntu"}) and shutil.which("apt-get"):
         return "apt"
-    return "pacman" if shutil.which("pacman") else ""
+    return ""
 
 
 
