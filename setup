@@ -115,8 +115,8 @@ dashes() {
 }
 
 mark() {
-    printf '  %s%sP E R C E N T S H E L L%s\\n' "$BOLD" "$ACCENT" "$OFF"
-
+    printf '  %s%sP E R C E N T S H E L L%s\n' "$BOLD" "$ACCENT" "$OFF"
+}
 
 # The opening screen. Printed once, and only for a person: a log, a pipe and
 # the `--noconfirm` of an unattended install get the plain lines alone.
