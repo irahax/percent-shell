@@ -34,7 +34,7 @@ QtObject {
     // frosted over the blur, lit harder. `island` stays opaque for what is
     // cut out of it; the island, the capsules and the toasts are painted in
     // `islandGround`, and what sits on them in white washes.
-    // Game mode is solid everywhere: no glass to blur behind.
+    // Reduced effects mode is solid everywhere: no glass to blur behind.
     readonly property string surfaceStyle: SettingsService.gameMode ? "classic" : SettingsService.surfaceStyle
     readonly property bool solid: !root.seeThrough(root.surfaceStyle)
     readonly property bool glass: root.seeThrough(root.surfaceStyle)
@@ -545,11 +545,11 @@ QtObject {
 
     // ── MOTION ──────────────────────────────────────────────────────────────
 
-    // Game mode stills the shell whatever the pace says: nothing morphs and
+    // Reduced effects mode stills the shell whatever the pace says: nothing morphs and
     // nothing loops while it is on.
     readonly property real motion: SettingsService.gameMode ? 0 : SettingsService.motionScale / 100
     readonly property bool lively: !SettingsService.gameMode
-    // The shell's own shadows are blurred on the GPU, so game mode drops them
+    // The shell's own shadows are blurred on the GPU, so reduced effects mode drops them
     // with the compositor's; the settings come back when it is off.
     readonly property bool barShadowShown: SettingsService.barShadow && !SettingsService.gameMode
     readonly property bool dockShadowShown: SettingsService.dockShadow && !SettingsService.gameMode

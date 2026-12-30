@@ -337,8 +337,8 @@ Singleton {
             }
         },
         Toggle {
-            key: "game"; icon: "󰺵"; label: Tr.t("Game mode")
-            detail: SettingsService.gameMode ? Tr.t("No effects") : Tr.t("Off")
+            key: "game"; icon: "󰺵"; label: Tr.t("Reduced effects")
+            detail: SettingsService.gameMode ? Tr.t("On") : Tr.t("Off")
             active: SettingsService.gameMode
             action: () => SettingsService.set("gameMode", !SettingsService.gameMode)
         },

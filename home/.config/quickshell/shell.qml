@@ -579,11 +579,11 @@ ShellRoot {
 
     GlobalShortcut {
         name: "game"
-        description: "Turn game mode on or off"
+        description: "Toggle reduced effects mode"
         onPressed: {
             const on = !SettingsService.gameMode
             SettingsService.set("gameMode", on)
-            OsdService.requested("󰺵", Tr.t(on ? "Game mode on" : "Game mode off"), -1)
+            OsdService.requested("󰺵", Tr.t(on ? "Reduced effects on" : "Reduced effects off"), -1)
         }
     }
 
