@@ -11,5 +11,5 @@
 # ignored. theme_manager.py writes the flavour and its preview tmTheme on every
 # palette push. The terminal is always dark, so both variants use it.
 [flavor]
-dark = "impasto"
-light = "impasto"
+dark = "percentshell"
+light = "percentshell"
