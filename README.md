@@ -2,7 +2,7 @@
 
 <sub>PERCENT LINUX ECOSYSTEM · DESKTOP LAYER</sub>
 
-<h1>Percent Shell</h1>
+<h1>PercentShell</h1>
 
 <p><strong>A Quickshell-based desktop layer for Percent Linux.</strong><br />
 A responsive bar, an expandable island, desktop widgets, and a shared visual system.</p>
@@ -26,7 +26,7 @@ A responsive bar, an expandable island, desktop widgets, and a shared visual sys
 </div>
 
 <p align="center">
-  <img src=".github/assets/hero.jpg" alt="Percent Shell desktop preview" width="100%">
+  <img src=".github/assets/hero.jpg" alt="PercentShell desktop preview" width="100%">
 </p>
 
 The name is the technique the wallpapers are painted in: paint laid on thick
@@ -127,9 +127,9 @@ screen and the boot splash are the same design, before there is a session.
 
 ## Installation status
 
-Percent Shell is under active development as part of the Percent Linux ecosystem.
+PercentShell is under active development as part of the Percent Linux ecosystem.
 
-The setup section inherited from the earlier codebase still contains an Arch Linux-oriented workflow. **It is not the supported installer for Percent Linux or Debian**, and the old upstream installation command should not be used as the official Percent Shell setup path.
+The setup section inherited from the earlier codebase still contains an Arch Linux-oriented workflow. **It is not the supported installer for Percent Linux or Debian**, and the old upstream installation command should not be used as the official PercentShell setup path.
 
 A verified Percent Linux installation and update procedure has not yet been published here. The instructions will be added after the Debian integration and its install, update, and removal behavior are verified.
 
