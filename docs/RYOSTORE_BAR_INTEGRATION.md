@@ -6,9 +6,10 @@ The 26 package trees under `vendor/ryostore/subshells/` remain verbatim vendor
 sources. They are not all runnable as isolated QML components: package entry
 points, shell ownership, shared services and dependency graphs differ.
 
-The first integrated entry is **Waage**. PercentShell loads the original
-`waage/qml/components/bar/waage/Main.qml` as its own Quickshell `PanelWindow`.
-It is not rendered through `BarPreview`, `BarZone` or `BarChip`.
+Two original entries are integrated: **Waage** and **Orbit**. PercentShell
+loads `waage/qml/components/bar/waage/Main.qml` as its own `PanelWindow`, and
+`orbit/qml/components/bar/orbit/Main.qml` as its native Quickshell `Scope`.
+Neither is rendered through `BarPreview`, `BarZone` or `BarChip`.
 
 ## Hosting
 
@@ -32,6 +33,8 @@ requests are routed to PercentShell's own `percentshell open` command.
   AI-usage pill stays hidden.
 - The public `StyleRect` API is currently backed by QtQuick Rectangle; the
   upstream Lithic cut-shape renderer has not been imported.
+- Orbit uses PercentShell audio and network services through adapters. VPN
+  detection is not exposed by the current bridge and is reported inactive.
 - Source wiring is implemented, but graphical runtime validation still has
   to be performed on Debian 13 / Quickshell 0.3.0.
 - Remaining packages are vendored only; they are not in the user-facing
@@ -67,6 +70,7 @@ requests are routed to PercentShell's own `percentshell open` command.
 | tansu | Vendored | Not integrated |
 | valentines | Vendored | Not integrated |
 | waage | Vendored | Integrated; runtime test pending |
+| orbit | Vendored | Integrated; runtime test pending |
 
 “Integrated” means the original entry point is connected to the PercentShell
 runtime through the declared compatibility surface. It does not mean every

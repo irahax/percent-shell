@@ -68,6 +68,11 @@ QtObject {
             Quickshell.execDetached(["hyprctl", "dispatch", "workspace", value])
     }
 
+    function workspaceByName(name) {
+        const key = String(name ?? "")
+        return root.workspaces.find(ws => String(ws.name) === key || String(ws.id) === key) || null
+    }
+
     function outputByName(name) {
         return Quickshell.screens.find(screen => screen.name === name) || null
     }

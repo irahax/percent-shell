@@ -11,14 +11,15 @@ Scope {
 
     function fail(reason) {
         console.warn("PercentShell: could not load original bar package", root.packageId, reason)
-        if (Percent.SettingsService.barDesign === "balance")
+        if (!Percent.BarDesignService.native)
             Percent.SettingsService.set("barDesign", "percent")
     }
 
     function load() {
         const dataRoot = Quickshell.env("PERCENTSHELL_RYOSTORE") || ""
         const entryPoints = ({
-            waage: "subshells/waage/qml/components/bar/waage/Main.qml"
+            waage: "subshells/waage/qml/components/bar/waage/Main.qml",
+            orbit: "subshells/orbit/qml/components/bar/orbit/Main.qml"
         })
         const relative = entryPoints[root.packageId]
         if (!dataRoot || !relative) {

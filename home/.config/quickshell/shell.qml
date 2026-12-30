@@ -180,14 +180,14 @@ ShellRoot {
 
     // The original Waage implementation owns its PanelWindow, layer and zone.
     Variants {
-        model: BarDesignService.current.sourceId === "waage"
+        model: !BarDesignService.native
             ? (SettingsService.barEverywhere
                 ? Quickshell.screens
                 : Quickshell.screens.filter(screen => screen.name === root.liveScreenName))
             : []
 
         BarPackageHost {
-            packageId: "waage"
+            packageId: BarDesignService.current.packageId
         }
     }
 
