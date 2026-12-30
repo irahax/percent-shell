@@ -112,7 +112,7 @@ Singleton {
             weather: ["2x2", "4x2", "4x4", "8x2"],  stats: ["2x2", "4x2", "4x4"],
             github: ["2x2", "4x2", "8x2"],          markets: ["2x2", "4x2", "4x4", "8x2"],
             screentime: ["2x2", "4x2", "4x4", "8x2"],
-            updates: ["2x2", "4x2"]                  calendar: ["2x2", "4x2", "4x4"],
+            updates: ["2x2", "4x2"],              calendar: ["2x2", "4x2", "4x4"],
             notes: ["2x2", "4x2", "4x4", "8x2"],    tasks: ["2x2", "4x2", "4x4"],
             clock: ["2x2", "4x2", "8x2"],           photo: ["2x2", "4x2", "4x4", "8x2"],
             spectrum: ["4x2", "8x2", "4x4"]
@@ -127,7 +127,7 @@ Singleton {
             weather: ["2x2", "4x2", "4x4", "8x2"],  stats: ["2x2", "4x2", "4x4"],
             github: ["2x2", "4x2", "8x2"],          markets: ["2x2", "4x2"],
             screentime: ["2x2", "4x2", "4x4"],
-            updates: ["2x2", "4x2"]                  calendar: ["2x2", "4x2", "4x4"],
+            updates: ["2x2", "4x2"],              calendar: ["2x2", "4x2", "4x4"],
             notes: ["2x2", "4x2", "4x4", "8x2"],    tasks: ["2x2", "4x2", "4x4"],
             clock: ["2x2", "4x2", "4x4", "8x2"],    photo: ["2x2", "4x2", "4x4", "8x2"],
             spectrum: ["4x2", "8x2", "4x4"]
@@ -147,7 +147,7 @@ Singleton {
             weather: ["2x2", "4x2", "8x2"],         stats: ["2x2", "4x2"],
             github: ["2x2", "4x2", "8x2"],          markets: ["2x2", "4x2"],
             screentime: ["2x2", "4x2"],
-            updates: ["2x2", "4x2"]                  calendar: ["2x2", "4x2", "4x4"],
+            updates: ["2x2", "4x2"],              calendar: ["2x2", "4x2", "4x4"],
             notes: ["2x2", "4x2", "4x4", "8x2"],    tasks: ["2x2", "4x2", "4x4"],
             clock: ["2x2", "4x2", "4x4", "8x2"],    photo: ["2x2", "4x2", "4x4", "8x2"],
             spectrum: ["4x2", "8x2", "4x4"]

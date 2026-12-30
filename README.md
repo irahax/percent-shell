@@ -113,9 +113,6 @@ the painting at their edges too.
 
 ## Everything else, in the island
 
-<p align="center">
-  </p>
-
 **Every tool is a panel of the island**, not a window: notes, tasks, screen time, virtual machines, the servers you have running, your packages and webcam effects.
 <kbd>SUPER</kbd> <kbd>H</kbd> lists the key for each.
 
