@@ -1,0 +1,70 @@
+name: Vendor original RyoStore bar packages
+
+on:
+  push:
+    branches:
+      - rebrand/percentshell
+    paths:
+      - .github/workflows/vendor-ryostore-bars.yml
+      - scripts/vendor-ryostore-bars.py
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out PercentShell integration branch
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Fetch the pinned RyoStore source tree
+        env:
+          UPSTREAM_COMMIT: a422d7cd630705451f51762745e1fccdef5cd8e5
+        run: |
+          set -euo pipefail
+          SOURCE="$RUNNER_TEMP/ryostore"
+          git init "$SOURCE"
+          git -C "$SOURCE" remote add origin https://github.com/Ryoku-dev/ryostore.git
+          git -C "$SOURCE" fetch --depth=1 --filter=blob:none origin "$UPSTREAM_COMMIT"
+          git -C "$SOURCE" sparse-checkout init --cone
+          git -C "$SOURCE" sparse-checkout set subshells \\
+            subshells/arcane subshells/chroma subshells/dynamic-island subshells/end-4-pc \\
+            subshells/eridu subshells/glasspane subshells/gokko subshells/hakuspace \\
+            subshells/ii-p3drovfx subshells/imi subshells/internet-angel subshells/iris \\
+            subshells/karuma subshells/lumania subshells/minflair subshells/nomarchy \\
+            subshells/orbit subshells/oxta subshells/python subshells/qsbar \\
+            subshells/ricelin subshells/sparkfrost subshells/sukunabikona subshells/tansu \\
+            subshells/valentines subshells/waage
+          git -C "$SOURCE" checkout --detach "$UPSTREAM_COMMIT"
+          test "$(git -C "$SOURCE" rev-parse HEAD)" = "$UPSTREAM_COMMIT"
+          echo "RYOSTORE_SOURCE=$SOURCE" >> "$GITHUB_ENV"
+
+      - name: Copy original packages and verify every manifest checksum
+        run: python3 scripts/vendor-ryostore-bars.py "$RYOSTORE_SOURCE"
+
+      - name: Commit the vendored source packages
+        env:
+          BRANCH: \${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add vendor/ryostore
+          if git diff --cached --quiet; then
+            echo 'No vendor changes to commit.'
+            exit 0
+          fi
+          git commit -m 'Vendor original RyoStore standalone bar packages'
+          git push origin "HEAD:$BRANCH"
+
+      - name: Report imported packages
+        if: always()
+        run: |
+          if [ -f vendor/ryostore/UPSTREAM.md ]; then
+            cat vendor/ryostore/UPSTREAM.md >> "$GITHUB_STEP_SUMMARY"
+          fi
