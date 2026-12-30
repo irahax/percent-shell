@@ -20,6 +20,20 @@ hl.env("XCURSOR_THEME",    "Bibata-Modern-Classic")
 -- · Quickshell draws from its own Theme.qml and is unaffected.
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 
+-- Original RyoStore package module URIs and PercentShell adapters.
+local qmlRoot = config .. "/quickshell"
+local compatRoot = qmlRoot .. "/compat"
+local dataRoot = os.getenv("XDG_DATA_HOME") or home .. "/.local/share"
+local importPaths = { compatRoot, qmlRoot }
+local inheritedImports = os.getenv("QML_IMPORT_PATH")
+if inheritedImports and inheritedImports ~= "" then
+    table.insert(importPaths, inheritedImports)
+end
+local qmlImports = table.concat(importPaths, ":")
+hl.env("QML_IMPORT_PATH", qmlImports)
+hl.env("QML2_IMPORT_PATH", qmlImports)
+hl.env("PERCENTSHELL_RYOSTORE", dataRoot .. "/percentshell/ryostore")
+
 -- · user folders from user-dirs.dirs, since their names are localised. Parsed
 -- · directly because `xdg-user-dir` returns $HOME for an unset key.
 local home   = os.getenv("HOME")

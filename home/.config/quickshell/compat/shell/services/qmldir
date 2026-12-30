@@ -1,0 +1,9 @@
+module shell.services
+singleton AiUsage 1.0 AiUsage.qml
+singleton Battery 1.0 Battery.qml
+singleton Media 1.0 Media.qml
+singleton PowerProfiles 1.0 PowerProfiles.qml
+singleton ShellState 1.0 ShellState.qml
+singleton Shells 1.0 Shells.qml
+singleton Sysinfo 1.0 Sysinfo.qml
+singleton Theme 1.0 Theme.qml

@@ -37,6 +37,7 @@ ShellRoot {
     // Singletons are built on first use. Each of these has to be running from
     // boot, not from the moment a panel first reads it.
     Component.onCompleted: {
+        BarDesignService.normalizeSelection()
         // Restores the saved palette.
         void ThemeService.activeId
         // Builds the launcher index ahead of the first open.
@@ -153,7 +154,7 @@ ShellRoot {
     // The space the bars keep, held per screen and never rebuilt, so swapping
     // one kind of bar for another moves no windows.
     Variants {
-        model: Quickshell.screens
+        model: BarDesignService.native ? Quickshell.screens : []
 
         BarReserve {
             required property var modelData
@@ -165,7 +166,7 @@ ShellRoot {
     Variants {
         id: bars
 
-        model: Quickshell.screens
+        model: BarDesignService.native ? Quickshell.screens : []
 
         Bar {
             required property var modelData
@@ -174,6 +175,19 @@ ShellRoot {
             live: modelData.name === root.liveScreenName
 
             onClaimed: root.claimIsland(modelData.name)
+        }
+    }
+
+    // The original Waage implementation owns its PanelWindow, layer and zone.
+    Variants {
+        model: BarDesignService.current.sourceId === "waage"
+            ? (SettingsService.barEverywhere
+                ? Quickshell.screens
+                : Quickshell.screens.filter(screen => screen.name === root.liveScreenName))
+            : []
+
+        BarPackageHost {
+            packageId: "waage"
         }
     }
 

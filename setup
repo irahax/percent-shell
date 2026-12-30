@@ -770,11 +770,31 @@ files_one() {
     AFTER[$rel]=$(digest "$src")
 }
 
+# Make original RyoStore sources reachable without copying their large assets.
+# Existing user data and unrelated links are never overwritten.
+link_ryostore() {
+    local source="$REPO/vendor/ryostore"
+    local data_root="${XDG_DATA_HOME:-$HOME/.local/share}"
+    local destination="$data_root/percentshell/ryostore"
+    [[ -d "$source" ]] || { say "RyoStore source tree is missing"; return 0; }
+    if (( DRY )); then say "would link $destination to the vendored source tree"; return 0; fi
+    mkdir -p "$(dirname "$destination")"
+    if [[ -L "$destination" ]]; then
+        if [[ "$(readlink -f "$destination")" == "$(readlink -f "$source")" ]]; then return 0; fi
+        say "left existing RyoStore link alone: $destination"
+        return 0
+    fi
+    if [[ -e "$destination" ]]; then say "left existing RyoStore data alone: $destination"; return 0; fi
+    ln -s "$source" "$destination"
+    say "linked the original RyoStore packages"
+}
+
 verb_sync() {
     load_install_mode
     section home
     SUDO=
     deploy home "$HOME" "$STATE/home.manifest" '~/'
+    link_ryostore
     save_install_mode
     reload_shell
     seed

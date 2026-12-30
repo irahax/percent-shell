@@ -32,8 +32,8 @@ SettingsSection {
 
         SettingGroup {
             title: Tr.t("Design")
-            note: Tr.t("Choose a visual style. The modules, services and bar layout stay the same.")
-            hint: Tr.t("Each design changes the bar's geometry, material, spacing and highlights while keeping PercentShell's own modules and Dynamic Island. The native design is included, alongside PercentShell adaptations of the Ryoku Store's standalone bar designs.")
+            note: Tr.t("Choose a bar implementation. Only runtime-integrated originals are selectable.")
+            hint: Tr.t("PercentShell loads the selected original QML entry point. Packages are added to this list only after their dependencies and runtime host are integrated.")
 
             SettingTiles {
                 label: Tr.t("Bar design")
@@ -52,10 +52,21 @@ SettingsSection {
                         onPicked: BarDesignService.select(designTile.modelData.id)
 
                         BarPreview {
+                            visible: designTile.modelData.sourceId === "native"
                             anchors.centerIn: parent
                             attached: SettingsService.islandAttached
                             barStyle: SettingsService.barStyle
                             designId: designTile.modelData.id
+                        }
+
+                        Text {
+                            visible: designTile.modelData.sourceId !== "native"
+                            anchors.centerIn: parent
+                            horizontalAlignment: Text.AlignHCenter
+                            text: designTile.modelData.sourceId.toUpperCase() + "\nORIGINAL QML"
+                            color: Theme.text
+                            font.family: Theme.fontMono
+                            font.pixelSize: 10
                         }
                     }
                 }
@@ -63,6 +74,7 @@ SettingsSection {
         }
 
         SettingGroup {
+            enabled: BarDesignService.native
             title: Tr.t("Layout")
             note: Tr.t("How the bar is arranged around the island.")
             hint: Tr.t("Layout changes the position of the workspaces, modules and island without changing the selected design. Grouped keeps both sides near the island, Spread sends them to the screen edges, One island joins them into a capsule, and Bezel spans the top edge.")
@@ -150,6 +162,7 @@ SettingsSection {
         }
 
         SettingGroup {
+            enabled: BarDesignService.native
             title: Tr.t("Scale")
             note: Tr.t("The bar itself is the preview: it repaints over this window as the sliders move.")
             hint: Tr.t("Everything on the bar scales with its height. The top margin is the gap to the screen edge (the island ignores it in notch mode), and the side margin is the inset from the left and right edges.")
@@ -183,6 +196,7 @@ SettingsSection {
         }
 
         SettingGroup {
+            enabled: BarDesignService.native
             title: Tr.t("Look")
             note: Tr.t("What the bar and the island are made of.")
             hint: Tr.t("Classic is solid black, Glass the terminal's tinted ground over a blur of the wallpaper, and Liquid a clear frosted pane that lets the wallpaper's own colours through. The island is always the bar's.")
@@ -209,12 +223,14 @@ SettingsSection {
     ModulesPart {
         Layout.fillWidth: true
         spacing: root.spacing
+        enabled: BarDesignService.native
         visible: root.tab === "layout"
     }
 
     // The tray items the applications have now, to leave out of the bar.
     SettingGroup {
         visible: root.tab === "layout" && TrayService.all.length > 0
+        enabled: BarDesignService.native
         title: Tr.t("Tray")
         note: Tr.t("The applications that are showing a tray icon.")
 
@@ -250,6 +266,7 @@ SettingsSection {
 
     SettingGroup {
         visible: root.tab === "workspaces"
+        enabled: BarDesignService.native
         title: Tr.t("Workspaces")
         note: Tr.t("The shown workspaces are always drawn; the rest, up to the available count, appear only while they have windows.")
 
