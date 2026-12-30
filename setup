@@ -84,7 +84,21 @@ else
     TEXT= MUTED= FAINT= ACCENT= WARN= OFF= BOLD=
 fi
 
-# PercentShell wordmark.
+# The wordmark, four rows of half blocks, one field per letter. The colour
+# runs left to right across it, the way paint comes off a loaded brush.
+MARK=(
+    '██  |██▄    ▄██  |███████▄  | ▄█████▄   |▄███████  |████████  |▄███████▄'
+    '██  |██▀█▄▄█▀██  |██    ██  |██     ██  |██▄▄▄▄▄   |   ██     |██     ██'
+    '██  |██  ▀▀  ██  |███████▀  |█████████  | ▀▀▀▀▀██  |   ██     |██     ██'
+    '██  |██      ██  |██        |██     ██  |███████▀  |   ██     |▀███████▀'
+)
+if (( TRUECOLOUR )); then
+    MARK_PAINT=($'\e[38;2;142;102;42m' $'\e[38;2;159;112;45m' $'\e[38;2;181;126;49m'
+                $'\e[38;2;203;140;53m' $'\e[38;2;217;154;64m' $'\e[38;2;228;167;76m'
+                $'\e[38;2;240;179;87m')
+else
+    MARK_PAINT=("$ACCENT" "$ACCENT" "$ACCENT" "$ACCENT" "$ACCENT" "$ACCENT" "$ACCENT")
+fi
 
 # Columns to draw in: what the terminal has, and never past the width of this
 # file's own header boxes. Nought where the output is not a terminal, where a
@@ -115,7 +129,19 @@ dashes() {
 }
 
 mark() {
-    printf '  %s%sP E R C E N T S H E L L%s\n' "$BOLD" "$ACCENT" "$OFF"
+    local row letters line i
+    # The wordmark is 66 columns wide, and a narrower terminal gets the name
+    # spaced out instead of a wrapped drawing.
+    if (( $(width) < 70 )); then
+        printf '  %s%sP E R C E N T S H E L L%s\n' "$BOLD" "$ACCENT" "$OFF"
+        return 0
+    fi
+    for row in "${MARK[@]}"; do
+        IFS='|' read -ra letters <<< "$row"
+        line=
+        for i in "${!letters[@]}"; do line+="${MARK_PAINT[i]}${letters[i]}"; done
+        printf '  %s%s\n' "$line" "$OFF"
+    done
 }
 
 # The opening screen. Printed once, and only for a person: a log, a pipe and
@@ -126,7 +152,7 @@ banner() {
     BANNERED=1
     printf '\n'
     mark
-    printf '\n  %sPercentShell · desktop shell%s   %s%s%s\n\n' \
+    printf '\n  %sa desk for Arch Linux and Hyprland%s   %s%s%s\n\n' \
         "$MUTED" "$OFF" "$FAINT" "$(version)" "$OFF"
 }
 
@@ -1691,6 +1717,7 @@ verb_check() {
 
     section bash
     bash -n setup
+    bash -n setup-debian
     say 'syntax ok'
 
     # Plain JSON only (the one .jsonc file is fastfetch's). A typo in the
@@ -2003,5 +2030,13 @@ main() {
         *)         fail "unknown command: $verb (./setup help)" ;;
     esac
 }
+
+# Debian-family systems use the native APT installer.
+if [[ "${PERCENT_SETUP_NATIVE:-0}" != 1 ]] && command -v apt-get >/dev/null 2>&1 && [[ -r /etc/os-release ]]; then
+    . /etc/os-release
+    case " ${ID:-} ${ID_LIKE:-} " in
+        *" debian "*|*" ubuntu "*) exec "$REPO/setup-debian" "$@" ;;
+    esac
+fi
 
 main "$@"

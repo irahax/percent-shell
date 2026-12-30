@@ -186,9 +186,11 @@ Singleton {
             // A query searches every installed package, ignoring the filter.
             const pool = root.term !== "" ? root.installed
                 : root.installed.filter(row => root.installedFilter === "all"
-                    || (root.installedFilter === "aur" ? row.aur : row.explicit))
+                    || (root.installedFilter === "aur"
+                        ? (root.helper === "apt" ? !row.explicit : row.aur)
+                        : row.explicit))
             return pool.filter(row => root.matches(row)).map(row => Object.assign(
-                { source: row.aur ? "aur" : "", installed: true }, row))
+                { source: row.aur ? "aur" : (root.helper === "apt" ? "Debian" : ""), installed: true }, row))
         }
         return root.term === root.foundTerm ? root.found : []
     }
@@ -201,7 +203,9 @@ Singleton {
     function install(row: var): void {
         if (!row)
             return
-        if (root.helper !== "")
+        if (root.helper === "apt")
+            root.open(["sudo", "apt-get", "install", "-y", "--", row.name])
+        else if (root.helper !== "")
             root.open([root.helper, "-S", row.name])
         else if (row.source !== "aur")
             root.open(["sudo", "pacman", "-S", row.name])
@@ -211,19 +215,27 @@ Singleton {
     // would otherwise keep as .pacsave. pacman refuses, with its reason, if
     // something still depends on the package.
     function remove(row: var): void {
-        if (row)
+        if (!row)
+            return
+        if (root.helper === "apt")
+            root.open(["sudo", "apt-get", "remove", "--purge", "-y", "--", row.name])
+        else
             root.open(["sudo", "pacman", "-Rns", row.name])
     }
 
     function upgrade(): void {
-        root.open(root.helper !== ""
-            ? [root.helper, "-Syu"]
-            : ["sudo", "pacman", "-Syu"])
+        if (root.helper === "apt")
+            root.open(["sh", "-c", "sudo apt-get update && sudo apt-get upgrade -y"])
+        else
+            root.open(root.helper !== ""
+                ? [root.helper, "-Syu"]
+                : ["sudo", "pacman", "-Syu"])
     }
 
     // AUR packages need a helper.
     function installable(row: var): bool {
-        return !!row && !row.installed && (row.source !== "aur" || root.helper !== "")
+        return !!row && !row.installed
+            && (root.helper === "apt" || row.source !== "aur" || root.helper !== "")
     }
 
     // The command is passed as arguments, never interpolated into the
