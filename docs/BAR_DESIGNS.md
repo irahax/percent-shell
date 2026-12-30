@@ -9,7 +9,7 @@ PercentShell keeps one bar engine and one set of system services. A design chang
 - Existing bar module arrangements and per-module settings remain independent of both choices.
 - The initial default remains **Percent**, so existing users keep the familiar layout when they upgrade.
 
-The current implementation is a native PercentShell adaptation layer. The design profiles use the existing `BarZone`, `BarChip`, and `DynamicIsland` components, with shared settings and services. They are not separate full-shell installs, and this first pass does not claim pixel-for-pixel parity with every upstream subshell.
+The current picker still drives PercentShell's shared `BarZone`, `BarChip`, and `DynamicIsland` components. Separately, the complete source packages for all 26 standalone-bar entries have now been copied verbatim into `vendor/ryostore/subshells/`. The package source, QML, assets, manifests, tests, previews, metadata and original license/provenance files are retained. The vendored source is not yet wired into the live bar runtime: the next integration phase must bridge each package's shell services, imports, settings and compositor APIs before a design can run as its original implementation.
 
 ## Design catalogue
 
@@ -54,4 +54,6 @@ Widgets remain the next design phase. The existing desktop widget engine and its
 
 ## Source and licensing notes
 
-This first pass uses original PercentShell QML and design tokens; it does not copy upstream bar QML or artwork. The source mapping is documented so each visual reference remains traceable. Any later direct source or asset port must retain that item's own license, provenance file, copyright notices, and required attributions. The repository's root `LICENSE` remains unchanged.
+The original RyoStore package trees are vendored under `vendor/ryostore/subshells/`, pinned to commit `a422d7cd630705451f51762745e1fccdef5cd8e5`. The importer copies package directories without rewriting QML, assets, manifests, IDs or package metadata, and verifies every manifest-listed file size and SHA-256 digest before copying. The resulting source inventory is recorded in `vendor/ryostore/UPSTREAM.md`.
+
+Each package retains its own `LICENSE`, `NOTICE`, `PROVENANCE.txt`, `README.md`, manifest, QML, data, assets, tests and screenshots. Those per-package licensing terms differ; review the exact package files before making changes or redistributing it. The vendoring step does not grant PercentShell ownership of upstream code. Visible product labels can be mapped to PercentShell names in the native UI, but copyright, provenance and legally required attribution must remain. The repository's root `LICENSE` remains unchanged.
