@@ -13,7 +13,7 @@
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
   <vendor>PercentShell</vendor>
-  <vendor_url>https://github.com/andreumassanet/impasto</vendor_url>
+  <vendor_url>https://github.com/irahax/percent-shell</vendor_url>
 
   <!-- The asking user's own picture, as AccountsService lets the active user
        change their own data without a password. -->

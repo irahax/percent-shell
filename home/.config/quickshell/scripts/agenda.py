@@ -43,7 +43,7 @@ DATE, TIME = "%Y-%m-%d", "%H:%M"
 STATE = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
 CACHE = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
 SETTINGS = os.path.join(STATE, "quickshell", "settings.json")
-DOWNLOADS = os.path.join(CACHE, "impasto", "calendars")
+DOWNLOADS = os.path.join(CACHE, "percentshell", "calendars")
 # A link is downloaded again once its copy is this old.
 STALE = 15 * 60
 
@@ -116,8 +116,8 @@ def links():
     """`calendarLinks` from the shell's settings: `{ name, url }` each. The
     shell hands them over in the environment, ahead of the file's write."""
     try:
-        if os.environ.get("IMPASTO_CALENDAR_LINKS"):
-            found = json.loads(os.environ["IMPASTO_CALENDAR_LINKS"])
+        if os.environ.get("PERCENTSHELL_CALENDAR_LINKS"):
+            found = json.loads(os.environ["PERCENTSHELL_CALENDAR_LINKS"])
         else:
             with open(SETTINGS, encoding="utf-8") as handle:
                 found = json.load(handle).get("calendarLinks")
@@ -135,7 +135,7 @@ def fetched(url, fetch):
     copy = os.path.join(DOWNLOADS, hashlib.sha1(address.encode()).hexdigest() + ".ics")
     fresh = os.path.exists(copy) and time.time() - os.path.getmtime(copy) < STALE
     if fetch or not fresh:
-        request = urllib.request.Request(address, headers={"User-Agent": "impasto"})
+        request = urllib.request.Request(address, headers={"User-Agent": "PercentShell"})
         try:
             with urllib.request.urlopen(request, timeout=20) as answer:
                 body = answer.read()

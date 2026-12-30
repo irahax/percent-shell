@@ -251,7 +251,7 @@ Card {
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "percentshell"
+                    text: "PercentShell"
                     font.family: Theme.fontSignature
                     font.pixelSize: 20
                     color: Theme.text

@@ -78,7 +78,7 @@ QtObject {
     // The applications to write, as the shell holds them, ahead of the
     // settings file's next write.
     readonly property Process terminalProcess: Process {
-        environment: ({ IMPASTO_THEME_TARGETS: root.themeTargets })
+        environment: ({ PERCENTSHELL_THEME_TARGETS: root.themeTargets })
         onExited: {
             const colors = root.pendingColors
             root.pendingColors = null

@@ -32,7 +32,7 @@ Singleton {
     // last two only where the installer records them.
 
     readonly property FileView file: FileView {
-        path: `${Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state"}/impasto/version`
+        path: `${Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state"}/percentshell/version`
         printErrors: false
         watchChanges: true
         onFileChanged: reload()
@@ -140,8 +140,8 @@ Singleton {
     function update(): void {
         if (root.repo === "")
             return
-        Quickshell.execDetached(["kitty", "--class", "impasto-update",
-                                 "--title", "impasto update",
+        Quickshell.execDetached(["kitty", "--class", "percentshell-update",
+                                 "--title", "percentshell update",
                                  "sh", "-c", PackagesService.holdScript, "sh",
                                  `${root.repo}/setup`, "update"])
     }
@@ -161,7 +161,7 @@ Singleton {
     property bool changing: false
 
     readonly property FileView manifest: FileView {
-        path: `${Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state"}/impasto/home.manifest`
+        path: `${Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state"}/percentshell/home.manifest`
         printErrors: false
         watchChanges: true
         onFileChanged: {

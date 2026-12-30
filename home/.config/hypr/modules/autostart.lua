@@ -27,7 +27,7 @@ end)
 -- reload` reports success either way; the plugin list is what says.
 local apps = require("modules.programs")
 hl.on("hyprland.start", function()
-    hl.exec_cmd('s="${XDG_STATE_HOME:-$HOME/.local/state}/impasto"; '
+    hl.exec_cmd('s="${XDG_STATE_HOME:-$HOME/.local/state}/percentshell"; '
         .. 'if test -f "$s/plugins-pending"; then r=$(cat "$s/plugins-pending"); '
         .. 'elif test -d "/var/cache/hyprpm/$USER" && { hyprpm reload; '
         .. 'hyprctl plugin list | grep -q "^no plugins loaded" && hyprpm list | grep -q true; }; then r=$(sed -n 3p "$s/version"); '

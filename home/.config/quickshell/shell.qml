@@ -763,7 +763,7 @@ ShellRoot {
 
     // ── IPC ─────────────────────────────────────────────────────────────────
     //
-    // Everything the impasto command and `qs ipc call` can reach. Every
+    // Everything the percentshell command and `qs ipc call` can reach. Every
     // palette push hangs off WallpaperService.applied, which only fires
     // inside this process, so the file manager's "Set as Wallpaper" comes in
     // here too:

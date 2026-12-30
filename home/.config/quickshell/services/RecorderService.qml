@@ -83,7 +83,7 @@ Singleton {
     // listed at once.
     readonly property FolderListModel takes: FolderListModel {
         folder: root.directory === "" ? "" : DesktopService.urlOf(root.directory)
-        nameFilters: ["????-??-??-??????_impasto.mp4", "????-??-??-??????.mp4"]
+        nameFilters: ["????-??-??-??????_percentshell.mp4", "????-??-??-??????.mp4"]
         showDirs: false
         sortField: FolderListModel.Name
         sortReversed: true
@@ -140,7 +140,7 @@ Singleton {
 
     readonly property Process action: Process {
         // What follows the time in a saved file's name.
-        environment: ({ IMPASTO_CAPTURE_SUFFIX: SettingsService.captureSuffix })
+        environment: ({ PERCENTSHELL_CAPTURE_SUFFIX: SettingsService.captureSuffix })
         stdout: StdioCollector {
             onStreamFinished: root.ingest(text)
         }

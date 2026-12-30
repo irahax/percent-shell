@@ -328,7 +328,7 @@ Singleton {
 
     // ── FACE ────────────────────────────────────────────────────────────────
 
-    // A PAM service of its own, `impasto-face`, beside the password and never
+    // A PAM service of its own, `percentshell-face`, beside the password and never
     // inside `login`: a face that is not recognised does not count against
     // the password's attempts, and the password never waits for the camera.
     // Ready where `./setup system` put the service and `./setup face` put howdy,
@@ -373,12 +373,12 @@ Singleton {
 
     readonly property Process faceCheck: Process {
         command: ["sh", "-c",
-            "test -f /etc/pam.d/impasto-face && test -f /usr/lib/security/pam_howdy.so"]
+            "test -f /etc/pam.d/percentshell-face && test -f /usr/lib/security/pam_howdy.so"]
         onExited: code => root.facePam = code === 0
     }
 
     readonly property PamContext face: PamContext {
-        config: "impasto-face"
+        config: "percentshell-face"
 
         onPamMessage: root.faceScanning = true
 

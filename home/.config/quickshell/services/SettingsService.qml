@@ -109,7 +109,7 @@ Singleton {
     readonly property alias recorderAudio: config.recorderAudio
     readonly property alias captureNames: config.captureNames
     // What a saved capture's name has after its time.
-    readonly property string captureSuffix: root.captureNames === "time" ? "" : "_impasto"
+    readonly property string captureSuffix: root.captureNames === "time" ? "" : "_percentshell"
     readonly property alias captureShape: config.captureShape
     readonly property alias captureKind: config.captureKind
     readonly property alias notesHandwriting: config.notesHandwriting
@@ -704,9 +704,9 @@ Singleton {
         property string osdStyle: "island"
 
         property bool recorderAudio: false
-        // Saved screenshots, recordings and photos: "impasto" names them
-        // by their time and `_impasto`, "time" by their time alone.
-        property string captureNames: "impasto"
+        // Saved screenshots, recordings and photos: "percentshell" names them
+        // by their time and `_percentshell`, "time" by their time alone.
+        property string captureNames: "percentshell"
 
         // The capture surface reopens on its last shape and kind. The
         // destination is not stored: it resets to saving a file.

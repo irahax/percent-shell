@@ -16,6 +16,6 @@ Author=Andreu Massanet
 License=GPL-3.0
 Type=sddm-theme
 Version=1.0
-Website=https://github.com/andreumassanet/impasto
+Website=https://github.com/irahax/percent-shell
 QtVersion=6
 MainScript=Main.qml

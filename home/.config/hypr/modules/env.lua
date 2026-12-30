@@ -13,7 +13,7 @@ hl.env("HYPRCURSOR_SIZE", "24")
 -- · cursor theme: a vector hyprcursor so shake-to-find (input.lua) magnifies
 -- · it cleanly. The shell rebuilds it in the chosen colour; Bibata is the
 -- · XCursor fallback. `./setup cursors` fetches both.
-hl.env("HYPRCURSOR_THEME", "impasto-cursor")
+hl.env("HYPRCURSOR_THEME", "percentshell-cursor")
 hl.env("XCURSOR_THEME",    "Bibata-Modern-Classic")
 
 -- · Qt platform theme; the palette push writes qt6ct's colour scheme.
@@ -47,7 +47,7 @@ local dirs       = user_dirs()
 local captures   = dirs.SCREENSHOTS or (dirs.PICTURES or home) .. "/Screenshots"
 local recordings = dirs.SCREENCASTS or (dirs.VIDEOS or home) .. "/Screencasts"
 local camera     = dirs.CAMERA or (dirs.PICTURES or home) .. "/Camera"
-hl.env("IMPASTO_CAPTURES",   captures)
+hl.env("PERCENTSHELL_CAPTURES",   captures)
 hl.env("HYPRSHOT_DIR",       captures)
-hl.env("IMPASTO_RECORDINGS", recordings)
-hl.env("IMPASTO_CAMERA",     camera)
+hl.env("PERCENTSHELL_RECORDINGS", recordings)
+hl.env("PERCENTSHELL_CAMERA",     camera)

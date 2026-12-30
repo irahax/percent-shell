@@ -13,7 +13,7 @@
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
   <vendor>PercentShell</vendor>
-  <vendor_url>https://github.com/andreumassanet/impasto</vendor_url>
+  <vendor_url>https://github.com/irahax/percent-shell</vendor_url>
 
   <!-- Listing reads nothing but the asking user's own models, so Settings can
        show them without a prompt. -->
