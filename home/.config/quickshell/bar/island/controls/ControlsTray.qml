@@ -47,7 +47,7 @@ EditTray {
         toggles: "controls", volume: "controls", brightness: "controls", media: "controls",
         appearance: "controls", session: "controls", shortcuts: "controls",
         clock: "glance", calendar: "glance", weather: "glance", notifications: "glance",
-        notes: "personal", tasks: "personal", pet: "personal", games: "personal", percentshell: "personal"
+        notes: "personal", tasks: "personal", percentshell: "personal"
     })
 
     entries: ControlsService.catalogue.map(entry => {

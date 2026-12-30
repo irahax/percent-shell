@@ -60,8 +60,7 @@ opens into the island rather than into a popup of its own. A notification
 arrives there with its buttons, and stays in the control centre's list.
 
 <p align="center">
-  <img src=".github/assets/island-details.jpg" alt="Module details in the island: the player, the battery, Claude Code's usage, the processor and memory, the volume, the Wi-Fi list, the weather, the pet, the month with task dots, the tasks, a countdown and the GitHub wall" width="100%">
-</p>
+  </p>
 
 ## The bar
 
@@ -115,12 +114,9 @@ the painting at their edges too.
 ## Everything else, in the island
 
 <p align="center">
-  <img src=".github/assets/panels.jpg" alt="Six panels of the island: notes in handwriting on pastel paper, Tetris, the task board with three lanes, a day of screen time by app, the virtual machine catalogue, and the local servers listening with their ports" width="100%">
-</p>
+  </p>
 
-**Every tool is a panel of the island**, not a window: notes, tasks, eleven
-games, screen time, virtual machines, the servers you have running, your
-packages and effects for the webcam in any call. A pet lives on the bar, and
+**Every tool is a panel of the island**, not a window: notes, tasks, screen time, virtual machines, the servers you have running, your packages and webcam effects. A pet lives on the bar, and
 <kbd>SUPER</kbd> <kbd>H</kbd> lists the key for each.
 
 ## Lock and login

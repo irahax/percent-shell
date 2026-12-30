@@ -85,7 +85,6 @@ Singleton {
     readonly property alias wallpaperFavourites: config.wallpaperFavourites
     readonly property alias githubUser: config.githubUser
     readonly property alias markets: config.markets
-    readonly property alias petStyle: config.petStyle
     readonly property alias launcherResults: config.launcherResults
     readonly property alias launcherOrder: config.launcherOrder
     readonly property alias launcherSearchUrl: config.launcherSearchUrl
@@ -966,10 +965,6 @@ Singleton {
         // The markets widget's pairs, BASE/QUOTE or a coin alone (in US
         // dollars), separated by commas.
         property string markets: "BTC, ETH, EUR/USD"
-
-        // One of `PetService.styles`: how the pet is drawn, everywhere it is
-        // drawn.
-        property string petStyle: "creature"
 
         // Idle timeouts in minutes, 0 = never; all off by default.
         // `IdleService` runs one monitor per value.
