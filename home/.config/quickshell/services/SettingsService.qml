@@ -32,6 +32,7 @@ Singleton {
     readonly property alias islandAttached: config.islandAttached
     readonly property alias barSideMargin: config.barSideMargin
     readonly property alias barStyle: config.barStyle
+    readonly property alias barDesign: config.barDesign
     readonly property alias barEverywhere: config.barEverywhere
     readonly property alias barHidden: config.barHidden
     readonly property alias barAutohide: config.barAutohide
@@ -604,6 +605,8 @@ Singleton {
 
         // One of `barStyles`.
         property string barStyle: "grouped"
+        // Visual design profile; independent of the bar geometry above.
+        property string barDesign: "percent"
 
         // Ids either side of the island; null means `barDefaults`.
         property var barLeft: null

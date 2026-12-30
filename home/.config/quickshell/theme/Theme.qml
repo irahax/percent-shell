@@ -130,6 +130,29 @@ QtObject {
     function borderIn(window: var): color {
         return root.veilLineOf(root.styleIn(window))
     }
+
+    // Bar-only material helpers. They preserve the selected shell surface
+    // while allowing each bar design to apply its own accent tint.
+    function barTint(base: color): color {
+        const amount = root.barDesign.tint
+        return amount <= 0 ? base
+            : Qt.tint(base, Qt.rgba(root.accent.r, root.accent.g, root.accent.b, amount))
+    }
+
+    function barSurfaceIn(window: var): color {
+        return root.barTint(root.groundOf(root.styleIn(window)))
+    }
+
+    function barHoverIn(window: var): color {
+        return root.barTint(root.surfaceHoverIn(window))
+    }
+
+    function barRimIn(window: var): color {
+        const amount = root.barDesign.rimTint
+        const base = root.rimOf(root.styleIn(window))
+        return amount <= 0 ? base
+            : Qt.tint(base, Qt.rgba(root.accent.r, root.accent.g, root.accent.b, amount))
+    }
     // The outline of the island, the capsules and the desk's widgets: the
     // hairline on solid, a line of light on glass.
     readonly property color islandRim: root.rimOf(root.surfaceStyle)
@@ -290,7 +313,16 @@ QtObject {
     // band are all one capsule tall.
     readonly property int capsuleHeight: SettingsService.barHeight
     readonly property int barTopMargin: SettingsService.barMargin
-    readonly property int capsuleSpacing: 8
+    readonly property var barDesign: BarDesignService.current
+    readonly property real barCapsuleRadius: Math.min(root.capsuleHeight / 2,
+        root.capsuleHeight * root.barDesign.capsuleRoundness)
+    readonly property real barChipRadius: Math.min(root.capsuleHeight / 2,
+        root.capsuleHeight * root.barDesign.chipRoundness)
+    readonly property real barIslandRadius: Math.min(root.capsuleHeight / 2,
+        root.capsuleHeight * root.barDesign.islandRoundness)
+    readonly property int capsuleSpacing: root.barDesign.gap
+    readonly property real barBorderWidth: root.barDesign.border
+    readonly property bool barSheenEnabled: root.barDesign.sheen && !SettingsService.gameMode
 
     // Exclusive zone: exactly what the bar paints. Hyprland adds `gaps_out`
     // below it, so reserving more leaves a larger top gap than on the other

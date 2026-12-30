@@ -12,9 +12,8 @@ import QtQuick.Layouts
 
 import "../theme"
 
-// A setting whose options are shapes: the name above, then a row of
-// `PreviewTile`s sharing the card's width evenly. The one row in a group that
-// needs more than a line.
+// A setting whose options are shapes: the name above, then a wrapping gallery of
+// `PreviewTile`s, so larger collections remain accessible on narrow panels.
 Item {
     id: root
 
@@ -53,7 +52,7 @@ Item {
             reason: root.reason
         }
 
-        RowLayout {
+        Flow {
             id: flow
 
             Layout.fillWidth: true

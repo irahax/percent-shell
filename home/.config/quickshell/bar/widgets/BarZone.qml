@@ -160,7 +160,7 @@ Row {
                     y: shadow.reach - shadow.spread
                     width: group.width + 2 * shadow.spread
                     height: group.height + 2 * shadow.spread
-                    radius: group.height / 2 + shadow.spread
+                    radius: Theme.barCapsuleRadius + shadow.spread
                     color: Theme.shadowColor
                 }
             }
@@ -177,7 +177,7 @@ Row {
                     y: shadow.reach
                     width: group.width
                     height: group.height
-                    radius: group.height / 2
+                    radius: Theme.barCapsuleRadius
                 }
             }
         }
@@ -205,14 +205,14 @@ Row {
         Rectangle {
             anchors.fill: parent
             visible: !group.own
-            radius: height / 2
-            color: group.chromeless ? "transparent" : Theme.islandGround
-            border.color: Theme.islandRim
-            border.width: group.chromeless || group.bare ? 0 : 1
+            radius: Theme.barCapsuleRadius
+            color: group.chromeless ? "transparent" : Theme.barSurfaceIn(QsWindow.window)
+            border.color: Theme.barRimIn(QsWindow.window)
+            border.width: group.chromeless || group.bare ? 0 : Theme.barBorderWidth
 
             GlassSheen {
                 shape: parent
-                visible: Theme.glass && !group.chromeless && !group.bare
+                visible: Theme.barSheenEnabled && Theme.glass && !group.chromeless && !group.bare
             }
 
             Row {

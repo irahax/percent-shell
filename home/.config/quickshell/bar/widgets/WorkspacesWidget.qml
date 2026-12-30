@@ -132,15 +132,15 @@ Rectangle {
     // spare gap is subtracted here.
     implicitWidth: layout.implicitWidth - root.slotSpacing
         + (root.chromeless ? 0 : (root.written ? 12 : 20))
-    radius: Theme.radiusPill
+    radius: Theme.barCapsuleRadius
 
-    color: root.chromeless ? "transparent" : Theme.islandGround
-    border.color: Theme.islandRim
-    border.width: root.chromeless ? 0 : 1
+    color: root.chromeless ? "transparent" : Theme.barSurfaceIn(QsWindow.window)
+    border.color: Theme.barRimIn(QsWindow.window)
+    border.width: root.chromeless ? 0 : Theme.barBorderWidth
 
     GlassSheen {
         shape: root
-        visible: Theme.glass && !root.chromeless
+        visible: Theme.barSheenEnabled && Theme.glass && !root.chromeless
     }
 
     // The written styles' focus: one pill that slides to the focused number
@@ -156,7 +156,7 @@ Rectangle {
         width: slot ? Math.max(0, slot.width - root.slotSpacing) : 0
         height: root.pillHeight
         anchors.verticalCenter: parent.verticalCenter
-        radius: height / 2
+        radius: Theme.barChipRadius
         color: Theme.accent
 
         Behavior on x {
@@ -271,8 +271,8 @@ Rectangle {
                     anchors.centerIn: parent
                     width: Math.max(0, parent.width - root.slotSpacing)
                     height: Theme.capsuleHeight - 8
-                    radius: height / 2
-                    color: Theme.surfaceHoverIn(QsWindow.window)
+                    radius: Theme.barChipRadius
+                    color: Theme.barHoverIn(QsWindow.window)
                     opacity: slot.hovered && !slot.focused ? 1 : 0
 
                     Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }

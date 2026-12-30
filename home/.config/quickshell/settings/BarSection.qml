@@ -31,12 +31,44 @@ SettingsSection {
         visible: root.tab === "style"
 
         SettingGroup {
-            title: Tr.t("Shape")
-            note: Tr.t("How the bar is drawn round the island.")
-            hint: Tr.t("The style keeps what is on the bar and only changes how it is drawn: grouped round the island, spread to the two edges, all inside one capsule, or a bezel across the top edge. What each side carries is arranged in Layout. Rounded corners round every screen, and curve under the bezel's ends.")
+            title: Tr.t("Design")
+            note: Tr.t("Choose a visual style. The modules, services and bar layout stay the same.")
+            hint: Tr.t("Each design changes the bar's geometry, material, spacing and highlights while keeping PercentShell's own modules and Dynamic Island. The native design is included, alongside PercentShell adaptations of the Ryoku Store's standalone bar designs.")
 
             SettingTiles {
-                label: Tr.t("Style")
+                label: Tr.t("Bar design")
+                reading: Tr.t(BarDesignService.current.note)
+
+                Repeater {
+                    model: BarDesignService.catalog
+
+                    PreviewTile {
+                        id: designTile
+
+                        required property var modelData
+                        stageHeight: 54
+                        caption: Tr.t(designTile.modelData.label)
+                        selected: SettingsService.barDesign === designTile.modelData.id
+                        onPicked: BarDesignService.select(designTile.modelData.id)
+
+                        BarPreview {
+                            anchors.centerIn: parent
+                            attached: SettingsService.islandAttached
+                            barStyle: SettingsService.barStyle
+                            designId: designTile.modelData.id
+                        }
+                    }
+                }
+            }
+        }
+
+        SettingGroup {
+            title: Tr.t("Layout")
+            note: Tr.t("How the bar is arranged around the island.")
+            hint: Tr.t("Layout changes the position of the workspaces, modules and island without changing the selected design. Grouped keeps both sides near the island, Spread sends them to the screen edges, One island joins them into a capsule, and Bezel spans the top edge.")
+
+            SettingTiles {
+                label: Tr.t("Layout")
                 reading: Tr.t((SettingsService.barStyles.find(
                     entry => entry.id === SettingsService.barStyle) ?? { note: "" }).note)
 
@@ -56,6 +88,7 @@ SettingsSection {
                             anchors.centerIn: parent
                             attached: SettingsService.islandAttached
                             barStyle: styleTile.modelData.id
+                            designId: SettingsService.barDesign
                         }
                     }
                 }

@@ -364,7 +364,7 @@ Rectangle {
     // A pill at capsule height, a rounded card once a module makes it taller.
     radius: islandState.expanded && islandState.openPanel !== "module"
         ? Theme.radiusLarge
-        : Math.min(root.height / 2, Theme.radiusLarge + 4)
+        : Math.min(root.height / 2, Theme.barIslandRadius)
 
     // In one capsule the band behind is the ground and covers the island
     // whole; a see-through island painted over it would double the glass.
@@ -373,16 +373,16 @@ Rectangle {
             return root.paperColor
         if (root.hosted && !Theme.solid)
             return "transparent"
-        return islandState.expanded ? Theme.islandGround : root.surfaceColor
+        return islandState.expanded ? Theme.islandGround : Theme.barTint(root.surfaceColor)
     }
-    border.color: Theme.islandRim
+    border.color: Theme.barRimIn(QsWindow.window)
 
     // No hairline in the one-capsule style: at rest the island's edges run
     // through the band's interior, and while growing the band is the outer
     // edge. `Bar.qml` draws the outline over both. Attached, `Bar.qml` draws
     // it too, down the fillets and open along the screen edge.
     readonly property bool inBand: root.hosted
-    border.width: root.paper || root.inBand || SettingsService.notched ? 0 : 1
+    border.width: root.paper || root.inBand || SettingsService.notched ? 0 : Theme.barBorderWidth
     clip: true
 
     // Attached, the upper corners go square: the curve is added outside the
