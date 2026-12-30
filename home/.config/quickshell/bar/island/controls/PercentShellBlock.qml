@@ -1,6 +1,6 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
-// │   I M P A S T O   B L O C K                                              │
+// │   P E R C E N T S H E L L   B L O C K                                              │
 // │   signature block · palette board and machine summary                    │
 // │                                                                          │
 // │   github.com/andreumassanet/impasto                                      │
@@ -251,7 +251,7 @@ Card {
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "impasto"
+                    text: "percentshell"
                     font.family: Theme.fontSignature
                     font.pixelSize: 20
                     color: Theme.text

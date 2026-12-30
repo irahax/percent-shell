@@ -1,13 +1,20 @@
+#compdef percentshell
 # ╭──────────────────────────────────────────────────────────────────────────╮
 # │                                                                          │
-# │   7 0 - I M P A S T O - U I N P U T                                      │
-# │   uinput · for the person at the seat, so ydotoold runs as them          │
+# │   _ P E R C E N T S H E L L                                                        │
+# │   zsh completion · asks percentshell itself what comes next                   │
 # │                                                                          │
 # │   github.com/andreumassanet/impasto                                      │
 # │                                                                          │
 # ╰──────────────────────────────────────────────────────────────────────────╯
 
-# The on-screen keyboard types through ydotoold, which needs /dev/uinput.
-# uaccess hands it to the session in front, as logind does for the sound card,
-# rather than to everyone in the input group, which could read every keyboard.
-KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
+# The candidates come from `percentshell complete`, which reads the command's own
+# table and, for keys, palettes and machines, the running shell; so this
+# never falls behind the command.
+local -a candidates
+candidates=(${(f)"$(percentshell complete ${words[2,CURRENT-1]} 2>/dev/null)"})
+if [[ ${words[2]} == wallpaper && ${words[3]} == set ]]; then
+    _files
+elif (( ${#candidates} )); then
+    compadd -a candidates
+fi

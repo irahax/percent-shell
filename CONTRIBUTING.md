@@ -1,6 +1,6 @@
-# Contributing to Percent Shell
+# Contributing to PercentShell
 
-Thanks for helping improve Percent Shell.
+Thanks for helping improve PercentShell.
 
 Read the current README and inspect the relevant part of the repository before proposing a change. The project is evolving, and some setup material still reflects legacy assumptions. Do not present an unverified installation path or platform as officially supported.
 

@@ -1,13 +1,13 @@
 # ╭──────────────────────────────────────────────────────────────────────────╮
 # │                                                                          │
-# │   I M P A S T O                                                          │
+# │   P E R C E N T S H E L L                                                          │
 # │   the file manager's right-click menu · terminal, editor, wallpaper      │
 # │                                                                          │
 # │   github.com/andreumassanet/impasto                                      │
 # │                                                                          │
 # ╰──────────────────────────────────────────────────────────────────────────╯
 
-"""Right-click actions for Nautilus, each using a program from impasto.
+"""Right-click actions for Nautilus, each using a program from percentshell.
 
 Loaded by nautilus-python when Nautilus starts.
 """
@@ -34,7 +34,7 @@ def copy(text):
 
 
 def item(name, label, icon, action):
-    entry = Nautilus.MenuItem(name=f"Impasto::{name}", label=label, icon=icon)
+    entry = Nautilus.MenuItem(name=f"PercentShell::{name}", label=label, icon=icon)
     entry.connect("activate", lambda _entry: action())
     return entry
 
@@ -48,7 +48,7 @@ def folder_items(path):
     ]
 
 
-class ImpastoMenu(GObject.GObject, Nautilus.MenuProvider):
+class PercentShellMenu(GObject.GObject, Nautilus.MenuProvider):
 
     def get_file_items(self, files):
         paths = [f.get_location().get_path() for f in files]

@@ -14,7 +14,7 @@
 set -euo pipefail
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-STATE=${XDG_STATE_HOME:-$HOME/.local/state}/impasto
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/percentshell
 BACKUPS=$STATE/backups/$(date +%Y%m%d-%H%M%S)
 APPLIED=$STATE/applied
 THEME_MANAGER=$REPO/home/.config/quickshell/scripts/theme_manager.py
@@ -22,7 +22,7 @@ COMPOSITOR=$REPO/home/.config/quickshell/scripts/compositor.py
 
 # Where `system/` lands. Only a test points it anywhere but `/`, and a root
 # this user can write to is written without sudo.
-ROOT=${IMPASTO_ROOT:-/}
+ROOT=${PERCENTSHELL_ROOT:-/}
 ROOT=${ROOT%/}
 
 DRY=0
@@ -84,21 +84,7 @@ else
     TEXT= MUTED= FAINT= ACCENT= WARN= OFF= BOLD=
 fi
 
-# The wordmark, four rows of half blocks, one field per letter. The colour
-# runs left to right across it, the way paint comes off a loaded brush.
-MARK=(
-    '██  |██▄    ▄██  |███████▄  | ▄█████▄   |▄███████  |████████  |▄███████▄'
-    '██  |██▀█▄▄█▀██  |██    ██  |██     ██  |██▄▄▄▄▄   |   ██     |██     ██'
-    '██  |██  ▀▀  ██  |███████▀  |█████████  | ▀▀▀▀▀██  |   ██     |██     ██'
-    '██  |██      ██  |██        |██     ██  |███████▀  |   ██     |▀███████▀'
-)
-if (( TRUECOLOUR )); then
-    MARK_PAINT=($'\e[38;2;142;102;42m' $'\e[38;2;159;112;45m' $'\e[38;2;181;126;49m'
-                $'\e[38;2;203;140;53m' $'\e[38;2;217;154;64m' $'\e[38;2;228;167;76m'
-                $'\e[38;2;240;179;87m')
-else
-    MARK_PAINT=("$ACCENT" "$ACCENT" "$ACCENT" "$ACCENT" "$ACCENT" "$ACCENT" "$ACCENT")
-fi
+# PercentShell wordmark.
 
 # Columns to draw in: what the terminal has, and never past the width of this
 # file's own header boxes. Nought where the output is not a terminal, where a
@@ -129,30 +115,18 @@ dashes() {
 }
 
 mark() {
-    local row letters line i
-    # The wordmark is 66 columns wide, and a narrower terminal gets the name
-    # spaced out instead of a wrapped drawing.
-    if (( $(width) < 70 )); then
-        printf '  %s%sI M P A S T O%s\n' "$BOLD" "$ACCENT" "$OFF"
-        return 0
-    fi
-    for row in "${MARK[@]}"; do
-        IFS='|' read -ra letters <<< "$row"
-        line=
-        for i in "${!letters[@]}"; do line+="${MARK_PAINT[i]}${letters[i]}"; done
-        printf '  %s%s\n' "$line" "$OFF"
-    done
-}
+    printf '  %s%sP E R C E N T S H E L L%s\\n' "$BOLD" "$ACCENT" "$OFF"
+
 
 # The opening screen. Printed once, and only for a person: a log, a pipe and
 # the `--noconfirm` of an unattended install get the plain lines alone.
-BANNERED=${IMPASTO_RELAUNCHED:-0}
+BANNERED=${PERCENTSHELL_RELAUNCHED:-0}
 banner() {
     if (( ! COLOUR || BANNERED )); then return 0; fi
     BANNERED=1
     printf '\n'
     mark
-    printf '\n  %sa desk for Arch Linux and Hyprland%s   %s%s%s\n\n' \
+    printf '\n  %sPercentShell · desktop shell%s   %s%s%s\n\n' \
         "$MUTED" "$OFF" "$FAINT" "$(version)" "$OFF"
 }
 
@@ -174,7 +148,7 @@ Usage: ./setup <command> [options]
               other display manager is, and printing (asks for a password)
   plugins     build and enable the two Hyprland plugins with hyprpm
 
-  defaults    what opens which file, and dark GTK with the impasto icons
+  defaults    what opens which file, and dark GTK with the percentshell icons
   cursors     fetch the vector cursor and build it in the chosen colour
   spotify     patch Spotify so it takes the palette (needs spicetify)
   vscodium    install the editor's extensions and merge its settings
@@ -206,7 +180,7 @@ Options:
   --skip-extras       install, update: leave the extras above alone
   --shell-only        install, update, sync: only the shell (~/.config/quickshell)
                       and Hyprland (~/.config/hypr, never its custom/ folder),
-                      with the shell's data, the wallpapers and the impasto
+                      with the shell's data, the wallpapers and the percentshell
                       command: no /, no plugins, no extras and no other
                       program's config. The packages are the full list; add
                       --skip-packages to install none. Remembered, so update,
@@ -224,7 +198,7 @@ Options:
 What lands in $HOME and / is a copy. A file edited in place is kept, and the
 repository's version is written beside it as <name>.new; a file deleted here
 stays deleted until --restore; whatever was in the way the first time is moved
-to ~/.local/state/impasto/backups.
+to ~/.local/state/percentshell/backups.
 EOF
 }
 
@@ -322,10 +296,10 @@ files_in() {
 shell_part() {
     case $1 in
         .config/hypr/custom|.config/hypr/custom/*) return 1 ;;
-        .config/quickshell/*|.config/hypr/*|.local/share/impasto/*|.local/bin/impasto) return 0 ;;
+        .config/quickshell/*|.config/hypr/*|.local/share/percentshell/*|.local/bin/percentshell) return 0 ;;
         .local/share/wallpapers/*) return 0 ;;
-        .local/share/fonts/GrapeNuts-*|.local/share/icons/hicolor/scalable/apps/impasto-files.svg) return 0 ;;
-        .local/share/zsh/site-functions/_impasto) return 0 ;;
+        .local/share/fonts/GrapeNuts-*|.local/share/icons/hicolor/scalable/apps/percentshell-files.svg) return 0 ;;
+        .local/share/zsh/site-functions/_percentshell) return 0 ;;
     esac
     return 1
 }
@@ -429,8 +403,8 @@ write_manifest() {
 # must never read half a file.
 put() {
     local src=$1 dst=$2
-    act $SUDO install -D -m "$(stat -c %a "$src")" "$src" "$dst.impasto-new"
-    act $SUDO mv -f "$dst.impasto-new" "$dst"
+    act $SUDO install -D -m "$(stat -c %a "$src")" "$src" "$dst.percentshell-new"
+    act $SUDO mv -f "$dst.percentshell-new" "$dst"
 }
 
 # Moves whatever was in the way into the backups. Files under / are copied
@@ -567,12 +541,12 @@ deploy() {
 
 # First-run assets, written only when missing so the shell's own output wins:
 # the greeting scenes (rendered once in a fixed palette) and a minimal
-# `impasto` icon theme, because GTK falls back to hicolor, with no icons, when
+# `percentshell` icon theme, because GTK falls back to hicolor, with no icons, when
 # settings.ini names a theme that does not exist. The stamp marks the
 # directory as the palette push's to replace.
 seed() {
     local state=${XDG_STATE_HOME:-$HOME/.local/state}/quickshell
-    local icons=${XDG_DATA_HOME:-$HOME/.local/share}/icons/impasto
+    local icons=${XDG_DATA_HOME:-$HOME/.local/share}/icons/percentshell
     if [[ ! -e $state/greeting.gif || ! -f $state/greeting ]]; then
         if ! command -v magick >/dev/null && ! command -v convert >/dev/null; then
             say "skipped  the greeting's scenes — ImageMagick is not installed"
@@ -587,12 +561,12 @@ seed() {
     if [[ ! -f $icons/index.theme ]]; then
         act mkdir -p "$icons"
         if (( ! DRY )); then
-            printf '%s\n' '[Icon Theme]' 'Name=impasto' 'Inherits=Papirus-Dark,Adwaita,hicolor' \
+            printf '%s\n' '[Icon Theme]' 'Name=percentshell' 'Inherits=Papirus-Dark,Adwaita,hicolor' \
                 'Example=folder' 'Directories=' > "$icons/index.theme"
         fi
-        say "seeded   the impasto icon theme"
+        say "seeded   the percentshell icon theme"
     fi
-    if [[ -d $icons ]]; then act touch "$icons/impasto.colour"; fi
+    if [[ -d $icons ]]; then act touch "$icons/percentshell.colour"; fi
 }
 
 # Quickshell reloads itself when one of its files changes, and a reload that
@@ -796,7 +770,7 @@ verb_watch() {
     say 'watching home/ — Ctrl+C to stop'
     QUIET=1
     while inotifywait -qq -r -e close_write,create,delete,move \
-        --exclude '/(\.git|__pycache__)/|\.impasto-new$|\.sw[po]$|~$' "$REPO/home"; do
+        --exclude '/(\.git|__pycache__)/|\.percentshell-new$|\.sw[po]$|~$' "$REPO/home"; do
         LOOKED=() GONE=()
         deploy home "$HOME" "$STATE/home.manifest" '~/'
         reload_shell
@@ -813,7 +787,7 @@ verb_system() {
     if [[ -n $SUDO ]] && (( ! DRY )); then sudo -v; fi
     deploy system "$ROOT" "$STATE/system.manifest" '/'
     # User pictures for the greeter and the lock screen. Never removed.
-    act $SUDO install -d -m 755 "$ROOT/var/lib/impasto/faces"
+    act $SUDO install -d -m 755 "$ROOT/var/lib/percentshell/faces"
     display_manager
     printing
     i2c_dev
@@ -1036,7 +1010,7 @@ verb_plugins() {
 
 # ── REPORT ──────────────────────────────────────────────────────────────────
 #
-# A shell-only install leaves most of impasto out on purpose, and some of the
+# A shell-only install leaves most of percentshell out on purpose, and some of the
 # shell's features lean on what it left out. This says which, at the end of
 # every shell-only install and on `./setup report`, so nothing is found by
 # clicking a button that does nothing.
@@ -1081,7 +1055,7 @@ verb_report() {
     load_install_mode
     section 'shell only'
     if (( ! SHELL_ONLY )); then
-        say "nothing  this machine has the whole of impasto, not a shell-only install"
+        say "nothing  this machine has the whole of percentshell, not a shell-only install"
         return 0
     fi
     local section package comment last names
@@ -1165,7 +1139,7 @@ verb_update() {
         if [[ $arg == update ]]; then arg=install; fi
         args+=("$arg")
     done
-    IMPASTO_RELAUNCHED=1 exec "$REPO/setup" "${args[@]}"
+    PERCENTSHELL_RELAUNCHED=1 exec "$REPO/setup" "${args[@]}"
 }
 
 # Removes every installed file that is unedited; edited files are listed and
@@ -1231,12 +1205,12 @@ verb_uninstall() {
     if [[ -d $STATE/backups ]]; then act find "$STATE/backups" -depth -type d -empty -delete; fi
     # The camera effects' module options, written by its verb rather than
     # carried, since they name a module only that verb installs.
-    if [[ -f /etc/modprobe.d/impasto-camera.conf || -f /etc/modules-load.d/impasto-camera.conf ]]; then
-        act sudo rm -f /etc/modprobe.d/impasto-camera.conf /etc/modules-load.d/impasto-camera.conf
+    if [[ -f /etc/modprobe.d/percentshell-camera.conf || -f /etc/modules-load.d/percentshell-camera.conf ]]; then
+        act sudo rm -f /etc/modprobe.d/percentshell-camera.conf /etc/modules-load.d/percentshell-camera.conf
     fi
     # The boot splash: its files went with system/, but the theme stays chosen
     # and the initramfs and grub.cfg already built still carry it.
-    if command -v plymouth-set-default-theme >/dev/null && [[ $(plymouth-set-default-theme) == impasto ]]; then
+    if command -v plymouth-set-default-theme >/dev/null && [[ $(plymouth-set-default-theme) == percentshell ]]; then
         act sudo plymouth-set-default-theme --reset
         act sudo mkinitcpio -P >/dev/null || say 'the initramfs did not rebuild: sudo mkinitcpio -P'
         if [[ -f /boot/grub/grub.cfg ]] && command -v grub-mkconfig >/dev/null; then
@@ -1341,14 +1315,14 @@ verb_defaults() {
         say "${words[0]}  ${words[*]:1}"
     done
     act gsettings set org.gnome.desktop.interface color-scheme prefer-dark \
-        && act gsettings set org.gnome.desktop.interface icon-theme impasto \
+        && act gsettings set org.gnome.desktop.interface icon-theme percentshell \
         || refuse 'gsettings failed' || return
     # gsettings succeeds without saving anything when there is no session bus,
     # so the value is read back.
-    if (( ! DRY )) && [[ $(gsettings get org.gnome.desktop.interface icon-theme) != "'impasto'" ]]; then
+    if (( ! DRY )) && [[ $(gsettings get org.gnome.desktop.interface icon-theme) != "'percentshell'" ]]; then
         refuse 'the GTK settings did not persist: run it inside the session' || return
     fi
-    say 'dark GTK, impasto icons'
+    say 'dark GTK, percentshell icons'
     stamp defaults
 }
 
@@ -1356,7 +1330,7 @@ verb_defaults() {
 # Bibata's SVGs into the state directory and has compositor.py recolour and
 # compile them into the seed env.lua names. The shell rebuilds it on wallpaper
 # changes after that.
-CURSOR_SEED=$HOME/.local/share/icons/impasto-cursor
+CURSOR_SEED=$HOME/.local/share/icons/percentshell-cursor
 
 verb_cursors() {
     section 'cursor shape'
@@ -1369,7 +1343,7 @@ verb_cursors() {
         || refuse 'clone failed' || return
     say "fetched Bibata's SVGs into the state directory"
     act python3 "$COMPOSITOR" cursor palette 24 --seed || refuse 'build failed' || return
-    say 'built and set impasto-cursor'
+    say 'built and set percentshell-cursor'
 }
 
 # spicetify patches the colours into /opt/spotify, so the generated color.ini
@@ -1382,7 +1356,7 @@ verb_spotify() {
     command -v spicetify >/dev/null || refuse 'spicetify is not installed' || return
     [[ -f $config/spotify/prefs ]] \
         || refuse 'open Spotify once first: spicetify needs the settings it writes' || return
-    [[ -f $config/spicetify/Themes/impasto/color.ini ]] \
+    [[ -f $config/spicetify/Themes/percentshell/color.ini ]] \
         || refuse 'no palette for Spotify yet: the shell writes one when it next themes the desk' || return
     if [[ -n $SOFT ]] && pgrep -x spotify >/dev/null; then
         refuse 'close Spotify first: patching it restarts it' || return
@@ -1398,7 +1372,7 @@ verb_spotify() {
     # The package manager updates spicetify, and the palette push runs
     # `spicetify refresh`, which would otherwise ask GitHub each time.
     if ! applied spotify; then
-        act spicetify config current_theme impasto color_scheme base check_spicetify_update 0 >/dev/null \
+        act spicetify config current_theme percentshell color_scheme base check_spicetify_update 0 >/dev/null \
             || refuse 'spicetify could not select the theme' || return
     fi
     act spicetify apply >/dev/null 2>&1 || act spicetify backup apply || refuse 'spicetify failed' || return
@@ -1499,7 +1473,7 @@ ir_camera() {
 }
 
 # Face unlock for the lock screen: howdy-next on the infrared camera, asked
-# through the lock's own PAM service, system/etc/pam.d/impasto-face. Not in
+# through the lock's own PAM service, system/etc/pam.d/percentshell-face. Not in
 # packages/, since it brings opencv and only a machine with an infrared camera
 # can use it. Enrolling needs somebody in front of the camera, so an install
 # that cannot ask leaves it for this verb.
@@ -1513,7 +1487,7 @@ verb_face() {
         if [[ -n $SOFT ]]; then say 'skipped  no infrared camera'; return 0; fi
         fail 'no infrared camera: face unlock needs one'
     fi
-    [[ -f /etc/pam.d/impasto-face ]] \
+    [[ -f /etc/pam.d/percentshell-face ]] \
         || refuse "the lock screen's PAM service is not installed (./setup system)" || return
     # Built without its test suite: one test races the compare process against
     # the password prompt and fails under a parallel build, and passes alone.
@@ -1548,7 +1522,7 @@ colour_camera() {
     local dev formats
     for dev in /dev/video*; do
         [[ -c $dev ]] || continue
-        [[ $(cat "/sys/class/video4linux/${dev##*/}/name" 2>/dev/null) == 'impasto camera' ]] && continue
+        [[ $(cat "/sys/class/video4linux/${dev##*/}/name" 2>/dev/null) == 'percentshell camera' ]] && continue
         formats=$(v4l2-ctl -d "$dev" --list-formats 2>/dev/null) || continue
         grep -q "Video Capture" <<<"$formats" || continue
         grep -o "'[A-Z0-9 ]\{4\}'" <<<"$formats" | grep -qv "'GREY'" || continue
@@ -1566,7 +1540,7 @@ CAMERA_FILES=(
 )
 
 # Camera effects: the webcam, filtered by camera.py, into a v4l2loopback
-# device every call program lists as "impasto camera". Not in packages/: the
+# device every call program lists as "percentshell camera". Not in packages/: the
 # module is built for the running kernel and MediaPipe brings opencv, so only
 # a machine with a camera gets them. The models come from Google's own
 # storage, once, into the data directory.
@@ -1593,17 +1567,17 @@ verb_camera() {
     fi
     # exclusive_caps: listed as a camera only while something writes to it,
     # which camera.py does from the moment the shell starts it.
-    act sudo install -Dm644 /dev/stdin /etc/modprobe.d/impasto-camera.conf <<<'options v4l2loopback video_nr=10 card_label="impasto camera" exclusive_caps=1' \
-        && act sudo install -Dm644 /dev/stdin /etc/modules-load.d/impasto-camera.conf <<<'v4l2loopback' \
+    act sudo install -Dm644 /dev/stdin /etc/modprobe.d/percentshell-camera.conf <<<'options v4l2loopback video_nr=10 card_label="percentshell camera" exclusive_caps=1' \
+        && act sudo install -Dm644 /dev/stdin /etc/modules-load.d/percentshell-camera.conf <<<'v4l2loopback' \
         || refuse 'the module options were not written' || return
-    if (( ! DRY )) && ! grep -qx 'impasto camera' /sys/class/video4linux/*/name 2>/dev/null; then
+    if (( ! DRY )) && ! grep -qx 'percentshell camera' /sys/class/video4linux/*/name 2>/dev/null; then
         if [[ -d /sys/module/v4l2loopback ]]; then
             say 'note     v4l2loopback is already loaded with other options; the camera appears after a reboot'
         else
             act sudo modprobe v4l2loopback || say 'note     the module did not load now; it loads with the next boot'
         fi
     fi
-    local dir=${XDG_DATA_HOME:-$HOME/.local/share}/impasto/camera file
+    local dir=${XDG_DATA_HOME:-$HOME/.local/share}/percentshell/camera file
     act mkdir -p "$dir"
     for file in "${CAMERA_FILES[@]}"; do
         [[ -s $dir/${file##*/} ]] && continue
@@ -1613,7 +1587,7 @@ verb_camera() {
     done
     say "models   $dir"
     stamp camera
-    say 'ok · SUPER + SHIFT + W, and pick "impasto camera" in any call'
+    say 'ok · SUPER + SHIFT + W, and pick "percentshell camera" in any call'
 }
 
 # Adds `splash` to a file of kernel command lines, on the lines that $2
@@ -1638,17 +1612,17 @@ verb_splash() {
     [[ -z $ROOT ]] || refuse 'the boot splash is set up on the machine itself, not in a chroot' || return
     command -v plymouth-set-default-theme >/dev/null || refuse 'plymouth is not installed (package: plymouth)' || return
     command -v mkinitcpio >/dev/null || refuse 'the initramfs is not built by mkinitcpio' || return
-    [[ -f /usr/share/plymouth/themes/impasto/impasto.plymouth && -f /etc/mkinitcpio.conf.d/impasto.conf ]] \
+    [[ -f /usr/share/plymouth/themes/percentshell/percentshell.plymouth && -f /etc/mkinitcpio.conf.d/percentshell.conf ]] \
         || refuse 'the theme is not installed (./setup system)' || return
     if (( DRY )); then
         say 'would choose the theme, add splash to the kernel command line and rebuild the initramfs'
         return 0
     fi
     sudo -v
-    if [[ $(plymouth-set-default-theme) != impasto ]]; then
-        act sudo plymouth-set-default-theme impasto || refuse 'the theme could not be chosen' || return
+    if [[ $(plymouth-set-default-theme) != percentshell ]]; then
+        act sudo plymouth-set-default-theme percentshell || refuse 'the theme could not be chosen' || return
     fi
-    say 'theme    impasto'
+    say 'theme    percentshell'
     local loader= esp entry root config
     if [[ -f /etc/default/grub ]] && command -v grub-mkconfig >/dev/null; then
         loader=grub
@@ -2001,7 +1975,7 @@ main() {
         *) fail '--aur-helper takes yay or paru' ;;
     esac
     case $verb in install|update|uninstall) banner ;; esac
-    if (( DRY )) && [[ -z ${IMPASTO_RELAUNCHED:-} ]]; then
+    if (( DRY )) && [[ -z ${PERCENTSHELL_RELAUNCHED:-} ]]; then
         printf '  %sdry run — nothing on this machine is changed%s\n' "$MUTED" "$OFF"
     fi
 

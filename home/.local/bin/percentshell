@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # ╭──────────────────────────────────────────────────────────────────────────╮
 # │                                                                          │
-# │   I M P A S T O                                                          │
+# │   P E R C E N T S H E L L                                                          │
 # │   the shell from a terminal, a script or an assistant                    │
 # │                                                                          │
 # │   github.com/andreumassanet/impasto                                      │
 # │                                                                          │
 # ╰──────────────────────────────────────────────────────────────────────────╯
 
-"""Drive the impasto shell: timers, notes, tasks, panels, machines and more.
+"""Drive the percentshell shell: timers, notes, tasks, panels, machines and more.
 
 Every command answers with one line of JSON, `{"ok": true, ...}` or
 `{"error": "..."}`, indented when a person is reading it in a terminal, and
@@ -57,13 +57,13 @@ COMMANDS = {
         "remove": ("task", "remove", ["key"], [], "delete it"),
     },
     "open": {
-        "": ("panel", "open", ["panel"], [], "open a panel of the island (impasto panels lists them)"),
+        "": ("panel", "open", ["panel"], [], "open a panel of the island (percentshell panels lists them)"),
     },
     "close": {
         "": ("panel", "close", [], [], "close the island"),
     },
     "panels": {
-        "": ("panel", "list", [], [], "the panels impasto open can open"),
+        "": ("panel", "list", [], [], "the panels percentshell open can open"),
     },
     "vm": {
         "list": ("machine", "list", [], [], "the virtual machines, and which run"),
@@ -135,7 +135,7 @@ LOCAL = {
     "capture text": "the text on the focused screen, read with tesseract",
     "capture region|window": "the capture surface, to pick one by hand",
     "watch [--interval s]": "a line of JSON for each change: a timer ending, a track, a machine…",
-    "version": "impasto's version, as ./setup last installed it",
+    "version": "percentshell's version, as ./setup last installed it",
 }
 
 STATES = ["todo", "doing", "done"]
@@ -143,23 +143,23 @@ SWITCH = ["on", "off", "toggle"]
 
 EXAMPLES = """\
 examples:
-  impasto timer start 25m Pomodoro
-  impasto note add "Buy bread" --tint green
-  impasto task add "Review the pull request" --due tomorrow
-  impasto task list --state todo
-  impasto task done task-muvd69it   (keys come from task list)
-  impasto open machines
-  impasto vm start fedora-43-Workstation
-  impasto layout scrolling
-  impasto say "Build finished"
-  impasto capture screen
-  impasto watch
-  impasto status"""
+  percentshell timer start 25m Pomodoro
+  percentshell note add "Buy bread" --tint green
+  percentshell task add "Review the pull request" --due tomorrow
+  percentshell task list --state todo
+  percentshell task done task-muvd69it   (keys come from task list)
+  percentshell open machines
+  percentshell vm start fedora-43-Workstation
+  percentshell layout scrolling
+  percentshell say "Build finished"
+  percentshell capture screen
+  percentshell watch
+  percentshell status"""
 
 
 def usage(noun=None):
     nouns = [noun] if noun in COMMANDS else list(COMMANDS)
-    lines = ["usage: impasto <command> [arguments] [--flags]", ""]
+    lines = ["usage: percentshell <command> [arguments] [--flags]", ""]
     for name in nouns:
         for verb, (_, _, positionals, flags, text) in COMMANDS[name].items():
             words = " ".join([name] + ([verb] if verb else [])
@@ -185,12 +185,12 @@ def parse(arguments):
     noun = arguments[0]
     verbs = COMMANDS.get(noun)
     if verbs is None:
-        answer({"error": f"no command {noun!r}; impasto help lists them"}, True)
+        answer({"error": f"no command {noun!r}; percentshell help lists them"}, True)
     rest = arguments[1:]
     if rest and rest[0] in verbs and rest[0] != "":
         verb, rest = rest[0], rest[1:]
     elif rest and "set" in verbs and not verbs.get("", (0, 0, ["x"]))[2]:
-        # A value after a noun that only reads sets it: `impasto volume 40`.
+        # A value after a noun that only reads sets it: `percentshell volume 40`.
         verb = "set"
     elif "" in verbs:
         verb = ""
@@ -253,7 +253,7 @@ def call(target, function, values=()):
         return {"ok": True}
     # qs reports a missing target, function or argument on stdout, and exits 0.
     if text.endswith("not found.") and not text.startswith("{"):
-        return {"error": f"{text} The shell may be older than this command; impasto reload"}
+        return {"error": f"{text} The shell may be older than this command; percentshell reload"}
     if text.startswith(("Too few arguments", "Too many arguments")):
         return {"error": text.splitlines()[0]}
     try:
@@ -268,10 +268,10 @@ def call(target, function, values=()):
 def version():
     state = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
     try:
-        with open(os.path.join(state, "impasto", "version"), encoding="utf-8") as source:
+        with open(os.path.join(state, "percentshell", "version"), encoding="utf-8") as source:
             lines = source.read().split("\n")
     except OSError:
-        answer({"error": "no version: impasto was not installed with ./setup"}, True)
+        answer({"error": "no version: percentshell was not installed with ./setup"}, True)
     answer({"ok": True, "version": lines[0].strip(),
             "branch": (lines[1] if len(lines) > 1 else "").strip()})
 

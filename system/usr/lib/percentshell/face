@@ -11,7 +11,7 @@
 # Run as root by pkexec, never directly: pkexec says who asked in PKEXEC_UID,
 # and only that user's models are listed or changed. The polkit policy beside
 # it lets the active user list without a password and asks for theirs to add
-# or remove (/usr/share/polkit-1/actions/org.impasto.face.policy).
+# or remove (/usr/share/polkit-1/actions/org.percentshell.face.policy).
 #
 #   list            one line per model: id,YYYY-MM-DD HH:MM:SS,label
 #   add [label]     looks at the camera and stores a model

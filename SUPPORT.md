@@ -1,4 +1,4 @@
-# Percent Shell Support
+# PercentShell Support
 
 Start with the [README](README.md) and check the current project status before trying setup instructions.
 

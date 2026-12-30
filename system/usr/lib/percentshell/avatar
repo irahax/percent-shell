@@ -10,7 +10,7 @@
 
 # Run as root by pkexec, never directly: pkexec says who asked in PKEXEC_UID,
 # and only that user's picture is written. It lands where the login screen and
-# the lock screen both read it, /var/lib/impasto/faces/<user>.face.icon.
+# the lock screen both read it, /var/lib/percentshell/faces/<user>.face.icon.
 #
 # The picture comes in on stdin, already read and made square by the user who
 # asked: this never opens a path, so it cannot be used to copy a file only root
@@ -23,7 +23,7 @@
 set -u
 export LANG=C LC_ALL=C
 
-FACES=/var/lib/impasto/faces
+FACES=/var/lib/percentshell/faces
 LIMIT=2097152
 
 uid=${PKEXEC_UID:-}

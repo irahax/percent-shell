@@ -1,12 +1,17 @@
 # ╭──────────────────────────────────────────────────────────────────────────╮
 # │                                                                          │
-# │   I M P A S T O - U I N P U T                                            │
-# │   uinput · loaded at boot, for the on-screen keyboard                    │
+# │   P E R C E N T S H E L L                                                          │
+# │   plymouth theme · the boot splash, before the login screen              │
 # │                                                                          │
 # │   github.com/andreumassanet/impasto                                      │
 # │                                                                          │
 # ╰──────────────────────────────────────────────────────────────────────────╯
 
-# /dev/uinput loads the module only when root opens it; ydotoold runs as the
-# user, so the module has to be there already.
-uinput
+[Plymouth Theme]
+Name=percentshell
+Description=The palette, painted while the machine starts
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/percentshell
+ScriptFile=/usr/share/plymouth/themes/percentshell/percentshell.script
