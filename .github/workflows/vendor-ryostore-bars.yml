@@ -19,7 +19,6 @@ jobs:
       - name: Check out PercentShell integration branch
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.ref_name }}
           fetch-depth: 0
 
       - name: Fetch the pinned RyoStore source tree
@@ -32,14 +31,7 @@ jobs:
           git -C "$SOURCE" remote add origin https://github.com/Ryoku-dev/ryostore.git
           git -C "$SOURCE" fetch --depth=1 --filter=blob:none origin "$UPSTREAM_COMMIT"
           git -C "$SOURCE" sparse-checkout init --cone
-          git -C "$SOURCE" sparse-checkout set subshells \\
-            subshells/arcane subshells/chroma subshells/dynamic-island subshells/end-4-pc \\
-            subshells/eridu subshells/glasspane subshells/gokko subshells/hakuspace \\
-            subshells/ii-p3drovfx subshells/imi subshells/internet-angel subshells/iris \\
-            subshells/karuma subshells/lumania subshells/minflair subshells/nomarchy \\
-            subshells/orbit subshells/oxta subshells/python subshells/qsbar \\
-            subshells/ricelin subshells/sparkfrost subshells/sukunabikona subshells/tansu \\
-            subshells/valentines subshells/waage
+          git -C "$SOURCE" sparse-checkout set subshells subshells/arcane subshells/chroma subshells/dynamic-island subshells/end-4-pc subshells/eridu subshells/glasspane subshells/gokko subshells/hakuspace subshells/ii-p3drovfx subshells/imi subshells/internet-angel subshells/iris subshells/karuma subshells/lumania subshells/minflair subshells/nomarchy subshells/orbit subshells/oxta subshells/python subshells/qsbar subshells/ricelin subshells/sparkfrost subshells/sukunabikona subshells/tansu subshells/valentines subshells/waage
           git -C "$SOURCE" checkout --detach "$UPSTREAM_COMMIT"
           test "$(git -C "$SOURCE" rev-parse HEAD)" = "$UPSTREAM_COMMIT"
           echo "RYOSTORE_SOURCE=$SOURCE" >> "$GITHUB_ENV"
@@ -49,7 +41,7 @@ jobs:
 
       - name: Commit the vendored source packages
         env:
-          BRANCH: \${{ github.ref_name }}
+          BRANCH: rebrand/percentshell
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
