@@ -1,0 +1,8 @@
+Upstream: iNiR by snowarch and contributors
+Upstream URL: https://github.com/snowarch/iNiR
+Pinned upstream revision: 3e49a31bd70d98a3ec6b51361070ee8bce2db90d (iNiR 3.3.2); snowarch/inir-hub 690f8f61c985421d5d8e11055dd2e9714979d704
+Upstream licence: GPL-3.0, with the section 7 terms in NOTICE; inir-hub is MIT
+Ryoku integration: Ryoku Team. This is a modified version.
+Storefront preview: captures of an earlier Shima (2.34.0); see screenshots/README.md and capture.json
+Packaging: vendored Ryoku integration; data/upstream/ records how every file stands against the pins
+Palette solver: qml/inir/scripts/shima/washi.py is a Python port of washi.rs, gomath.rs and gojson.rs from inir-accel 0.1.15 (6edff14) by snowarch, https://github.com/snowarch/inir-accel, LGPL-3.0-only, used here under GPL-3.0.

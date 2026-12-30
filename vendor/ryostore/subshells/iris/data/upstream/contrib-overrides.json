@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "desktopWidgets": {
+    "clock": {
+      "prefix": "irisClock",
+      "gloss": "時計"
+    },
+    "weather": {
+      "prefix": "irisWeather",
+      "gloss": "天気"
+    },
+    "mediaControls": {
+      "prefix": "irisMedia",
+      "gloss": "音楽"
+    },
+    "controls": {
+      "prefix": "irisControls",
+      "gloss": "操作"
+    },
+    "monthCalendar": {
+      "prefix": "irisMonth",
+      "gloss": "暦"
+    },
+    "calendarUpcoming": {
+      "prefix": "irisAgenda",
+      "gloss": "予定"
+    },
+    "todo": {
+      "prefix": "irisTodo",
+      "gloss": "課題"
+    },
+    "notes": {
+      "prefix": "irisNotes",
+      "gloss": "筆記"
+    },
+    "timers": {
+      "prefix": "irisTimers",
+      "gloss": "計時"
+    },
+    "screenTime": {
+      "prefix": "irisScreen",
+      "gloss": "時間"
+    },
+    "systemMonitor": {
+      "prefix": "irisVitals",
+      "gloss": "計測"
+    },
+    "battery": {
+      "prefix": "irisBattery",
+      "gloss": "電池"
+    },
+    "worldClock": {
+      "prefix": "irisWorld",
+      "gloss": "世界"
+    },
+    "dateBadge": {
+      "prefix": "irisDate",
+      "gloss": "日付"
+    },
+    "userCard": {
+      "prefix": "irisProfile",
+      "gloss": "人物"
+    },
+    "uptime": {
+      "prefix": "irisUptime",
+      "gloss": "稼働"
+    },
+    "dayProgress": {
+      "prefix": "irisDay",
+      "gloss": "一日"
+    },
+    "palette": {
+      "prefix": "irisPalette",
+      "gloss": "色彩"
+    },
+    "lyrics": {
+      "prefix": "irisLyrics",
+      "gloss": "歌詞"
+    },
+    "shape": {
+      "prefix": "irisShape",
+      "gloss": "形状",
+      "kind": "canvas"
+    },
+    "newsTicker": {
+      "prefix": "irisNews",
+      "gloss": "報道"
+    },
+    "customImage": {
+      "prefix": "irisCustomImage",
+      "gloss": "画像",
+      "kind": "canvas"
+    },
+    "editorial": {
+      "prefix": "irisEditorial",
+      "gloss": "社説",
+      "kind": "canvas"
+    },
+    "imageConverter": {
+      "prefix": "irisConverter",
+      "gloss": "変換",
+      "kind": "canvas"
+    },
+    "japaneseTypography": {
+      "prefix": "irisJp",
+      "gloss": "縦書",
+      "kind": "canvas"
+    },
+    "visualizer": {
+      "prefix": "irisVisualizer",
+      "label": "Shima Visualizer",
+      "gloss": "音波",
+      "kind": "canvas"
+    }
+  }
+}
