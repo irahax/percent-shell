@@ -1,0 +1,4 @@
+module Ryoku.Ui.Singletons
+singleton I18n 1.0 I18n.qml
+singleton Tokens 1.0 Tokens.qml
+singleton Wm 1.0 Wm.qml

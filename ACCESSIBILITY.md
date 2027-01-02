@@ -1,6 +1,6 @@
 # Accessibility
 
-Percent Shell aims to make its desktop interface understandable and usable across different input methods and display settings.
+PercentShell aims to make its desktop interface understandable and usable across different input methods and display settings.
 
 - Provide clear labels and accessible names for interactive controls.
 - Preserve keyboard navigation and visible focus where applicable.

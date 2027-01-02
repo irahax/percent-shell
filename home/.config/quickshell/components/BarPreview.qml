@@ -117,8 +117,10 @@ Item {
             y: screen.inset
             width: 18
             height: screen.band
-            radius: height / 2
-            color: Theme.surfaceIn(QsWindow.window)
+            radius: height * root.design.capsuleRoundness
+            color: Theme.barSurfaceIn(QsWindow.window)
+            border.width: root.design.border
+            border.color: Theme.barRimIn(QsWindow.window)
         }
 
         // The island; the bezel's is always cut into the edge.

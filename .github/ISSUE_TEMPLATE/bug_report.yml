@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible Percent Shell problem.
+description: Report a reproducible PercentShell problem.
 title: "[Bug]: "
 body:
   - type: markdown

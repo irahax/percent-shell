@@ -1,0 +1,416 @@
+{
+  "adapters": [
+    {
+      "target": "qml/components/**",
+      "reason": "Ryoku's per-kind entry points: each hosts one part of the shell through Ryoku's contract for its kind."
+    },
+    {
+      "target": "qml/Scene.qml",
+      "reason": "Ryoku's entry of the complete subshell."
+    },
+    {
+      "target": "qml/inir/RyokuRuntime.qml",
+      "reason": "Starts and stops the shell's parts for the kinds in use."
+    },
+    {
+      "target": "qml/settings/**",
+      "reason": "Ryoku's controller of the item's settings window."
+    },
+    {
+      "target": "qml/inir/FullPanels.qml",
+      "reason": "What the complete subshell adds to the bar."
+    },
+    {
+      "target": "qml/inir/host/**",
+      "reason": "The root folder and reload of the running shell are Ryoku's, so upstream's calls end here."
+    },
+    {
+      "target": "qml/inir/qmldir",
+      "reason": "Shima's own root module also lists Ryoku's runtime."
+    },
+    {
+      "target": "qml/inir/scripts/**",
+      "reason": "Shima's own helper; upstream's are compiled programs."
+    },
+    {
+      "target": "qml/inir/services/ryoku/**",
+      "reason": "Ryoku's side of Config: the store in the daemon's settings file, the shared options and Ryoku's defaults."
+    },
+    {
+      "target": "qml/inir/services/deferred/NiriKeybinds.qml",
+      "reason": "Ryoku owns global shortcuts: this lists the keys Ryoku says are bound and changes none."
+    },
+    {
+      "target": "qml/inir/services/deferred/EasyEffects.qml",
+      "reason": "Ryoku has an equalizer of its own; upstream's EasyEffects controls drive that one."
+    },
+    {
+      "target": "qml/inir/defaults/widgets/ai-usage/**",
+      "reason": "Ryoku's AI usage widget, made with upstream's widget kit."
+    },
+    {
+      "target": "qml/inir/services/Notifications.qml",
+      "reason": "Ryoku's shell is the notification server; this gives its list in upstream's shape."
+    },
+    {
+      "target": "qml/inir/services/MaterialThemeLoader.qml",
+      "reason": "Ryoku's theme daemon writes the palette."
+    },
+    {
+      "target": "qml/inir/services/ThemeService.qml",
+      "reason": "Ryoku decides the colour theme; a theme here is applied through Ryoku."
+    },
+    {
+      "target": "qml/inir/services/Idle.qml",
+      "reason": "Ryoku runs the idle timeouts and the one keep-awake inhibitor."
+    },
+    {
+      "target": "qml/inir/services/Autostart.qml",
+      "reason": "Ryoku keeps the list of apps started at sign-in."
+    },
+    {
+      "target": "qml/inir/services/Hyprsunset.qml",
+      "reason": "Ryoku's daemon owns night light."
+    },
+    {
+      "target": "qml/inir/services/PolkitService.qml",
+      "reason": "Ryoku's daemon is the polkit agent."
+    },
+    {
+      "target": "qml/inir/services/PowerProfilePersistence.qml",
+      "reason": "Ryoku's daemon is the power profile client."
+    },
+    {
+      "target": "qml/inir/services/RecorderStatus.qml",
+      "reason": "Ryoku's recorder keeps the capture."
+    },
+    {
+      "target": "qml/inir/services/CompositorConfig.qml",
+      "reason": "Ryoku writes the window manager's settings."
+    },
+    {
+      "target": "qml/inir/services/Wallpapers.qml",
+      "reason": "Ryogami draws and changes the wallpaper."
+    },
+    {
+      "target": "qml/inir/services/AwwwBackend.qml",
+      "reason": "Ryogami is the wallpaper painter."
+    },
+    {
+      "target": "qml/inir/services/Weather.qml",
+      "reason": "Ryoku's daemon fetches the weather for the place set in Ryoku Settings."
+    },
+    {
+      "target": "qml/inir/services/Hub.qml",
+      "reason": "The catalogue is RyoStore's."
+    },
+    {
+      "target": "qml/inir/services/ShellUpdates.qml",
+      "reason": "Shima is updated by RyoStore and Ryoku."
+    },
+    {
+      "target": "qml/inir/services/FontSyncService.qml",
+      "reason": "Ryoku sets the system fonts."
+    },
+    {
+      "target": "qml/inir/services/IconThemeService.qml",
+      "reason": "Ryoku sets the icon theme."
+    },
+    {
+      "target": "bin/**",
+      "reason": "Ryoku's commands of the item."
+    },
+    {
+      "target": "qml/inir/modules/common/Config.qml",
+      "reason": "The settings store: upstream's options kept in Ryoku's shell.json, with its interface for the families."
+    },
+    {
+      "target": "qml/inir/modules/iris/components/IrisMark.qml",
+      "reason": "Shima's own mark where upstream draws its logo (NOTICE section 7)."
+    }
+  ],
+  "budget": {
+    "maxPatchedLines": 1255
+  },
+  "bindingSources": [
+    "defaults/niri/config.d/70-binds.kdl"
+  ],
+  "derive": [
+    {
+      "extractor": "inir-widgets-list",
+      "from": "modules/shared/background/widgets/widgets.list",
+      "local": "qml/inir/modules/shared/background/widgets/widgets.list",
+      "prefix": "iris"
+    },
+    {
+      "extractor": "inir-theme-presets",
+      "from": "modules/common/ThemePresets.qml"
+    },
+    {
+      "components": {
+        "cheatsheet": "iris-cheatsheet",
+        "clipboard": "iris-clipboard",
+        "dock": "shima",
+        "launcher": "spotlight",
+        "osd": "iris-onscreendisplay",
+        "overview": "iris-orbit",
+        "polkit": "iris-polkit",
+        "powerMenu": "iris-session",
+        "sidebar": "iris-control-center",
+        "wallpaperPicker": "iris-wallpapers"
+      },
+      "extractor": "scheme-presets",
+      "from": "modules/common/ThemePresets.qml",
+      "schemes": "inir-theme-presets"
+    },
+    {
+      "components": {
+        "cheatsheet": "iris-cheatsheet",
+        "clipboard": "iris-clipboard",
+        "dock": "shima",
+        "launcher": "spotlight",
+        "osd": "iris-onscreendisplay",
+        "overview": "iris-orbit",
+        "polkit": "iris-polkit",
+        "powerMenu": "iris-session",
+        "sidebar": "iris-control-center",
+        "wallpaperPicker": "iris-wallpapers"
+      },
+      "design": "shima",
+      "dock": {
+        "iris.dock.material": "material",
+        "iris.dock.notch": "notch",
+        "iris.dock.shape": "shape"
+      },
+      "drop": {
+        "iris.dock.position": "Ryoku's shared dock edge, which every dock design reads; a subshell preset leaves it to the person.",
+        "iris.dock.iconSize": "Ryoku's shared dock size, which every dock design reads; a subshell preset leaves it to the person.",
+        "iris.dock.magnification": "Ryoku's shared dock magnification, which every dock design reads; a subshell preset leaves it to the person.",
+        "iris.surround.music": "The frame is Ryoku's default; a look leaves what a person picked under Music drives.",
+        "iris.widgets.design": "Upstream hands it to the desktop widget design switch, not to a setting; Ryoku's Desktop owns the widget design."
+      },
+      "extractor": "iris-looks",
+      "from": "snowarch/inir-hub:families/iris/settings/IrisThemes.qml",
+      "options": "snowarch/inir-hub:families/iris/settings/IrisOptions.qml",
+      "prefix": "inir",
+      "rename": {
+        "iris": "shima",
+        "sakura": "sakura-look"
+      }
+    }
+  ],
+  "enabled": true,
+  "exceptions": {},
+  "excluded": {
+    "assets/fonts/google-sans-flex/**": "iNiR 3 installs Google Sans Flex through its setup font linker (scripts/colors/link-bundled-fonts.sh), which Ryoku never runs; no ported file loads it (Shima's IrisStyle bundles Inter, Rubik and Montserrat), so it would ship unused.",
+    "modules/background/widgets/qmldir": "A stale leftover at upstream head; the live list moved to modules/shared/background/widgets/qmldir.",
+    "docs/**": "Upstream developer docs; a Store item ships a runnable shell, not the project's own documentation.",
+    "dots/sddm/pixel/Main.qml": "The SDDM greeter's own entry: only a greeter loads it (it imports SddmComponents) and Ryoku keeps its greeter. The login previews load the login pieces themselves.",
+    "dots/sddm/pixel/metadata.desktop": "SDDM's theme card: nothing but a greeter reads it.",
+    "dots/sddm/pixel/theme.conf": "The greeter's settings file: nothing but a greeter reads it.",
+    "dots/sddm/niri-greeter.kdl": "The greeter's compositor file is written by upstream's installer; Ryoku sets its greeter up itself.",
+    "assets/icons/sf.jpg": "Character art no file of the shell loads, with no credit or licence for it.",
+    "sdata/**": "iNiR's session/telemetry data folder; not part of the shell's shipped assets.",
+    "nix/**": "Upstream Nix build files (flake, package, mascot-pack.nix) are for iNiR's own packaging, not a Ryoku Store item.",
+    "flake.nix": "Upstream Nix flake: iNiR's own build entry, not a Ryoku Store item.",
+    ".github/**": "Upstream CI, issue templates and workflows: repository automation, not shipped runtime.",
+    "setup": "iNiR's own installer script; Ryoku installs Store items, so it must not ship.",
+    "scripts/images/least-busy-region-venv.sh": "Starts the OpenCV reader in the Python environment iNiR's installer makes; Ryoku has none, so qml/inir/scripts/shima/regions.py reads the wallpaper with ImageMagick.",
+    "scripts/images/least_busy_region.py": "The OpenCV reader itself; qml/inir/scripts/shima/regions.py gives the same answers with ImageMagick.",
+    "scripts/setup/**": "iNiR first-run setup helpers; Ryoku's installer owns onboarding, so they are never run here.",
+    "scripts/systemd/**": "iNiR systemd unit installers; Ryoku ships its own units, not upstream's.",
+    "scripts/sddm/**": "iNiR SDDM theme installer; Ryoku uses its own login manager, so it is never invoked.",
+    "assets/systemd/**": "systemd unit templates for iNiR's own services; not shipped by a Store subshell.",
+    "assets/wallpapers/**": "iNiR's bundled wallpaper images are not licensed for redistribution in a Store item.",
+    "assets/applications/**": "iNiR's own .desktop launcher entries; Ryoku registers the subshell, so these launchers must not ship.",
+    "assets/images/**": "iNiR image assets (the Kira mascot pictures) are not licensed for redistribution (NOTICE section 7).",
+    "settings.qml": "Shima loads the settings window of the family in use inside the running shell (FullPanels.qml), not as a second process.",
+    "killDialog.qml": "A standalone iNiR dialog not mounted by Shima's entry points.",
+    "CHANGELOG.md": "Upstream changelog: repository history, not shipped runtime.",
+    "README.md": "Upstream README: repository documentation, not shipped runtime.",
+    "LICENSE": "Upstream LICENSE is recorded in NOTICE; the item's own license file ships instead.",
+    "NOTICE": "Shima writes its own NOTICE crediting iNiR; upstream's is not carried verbatim.",
+    ".shellcheckrc": "Upstream shellcheck config for its own scripts; not shipped.",
+    ".gitignore": "Upstream's own gitignore; irrelevant inside the Store item.",
+    "snowarch/inir-hub:families/*/README.md": "A family's own README: documentation, not part of the ported family runtime.",
+    "snowarch/inir-hub:families/*/hub.json": "inir-hub's family gallery manifest; Shima ships the subshell manifest, not this.",
+    "snowarch/inir-hub:docs/**": "inir-hub repository docs: not shipped.",
+    "snowarch/inir-hub:families/*/tests/**": "A family's own tests: not shipped in a Store item.",
+    "scripts/**": "Upstream's entry script, its installer parts and the runner of its Rust helper. Shima answers those calls with its own helper in qml/inir/scripts.",
+    "qmldir": "Shima's own root module also lists Ryoku's runtime.",
+    "defaults/gtk-3.0/**": "Configuration files for other programs and compositors, written by upstream's installer or its colour tools. Ryoku sets those up itself.",
+    "defaults/gtk-4.0/**": "Configuration files for other programs and compositors, written by upstream's installer or its colour tools. Ryoku sets those up itself.",
+    "defaults/hyprland/**": "Configuration files for other programs and compositors, written by upstream's installer or its colour tools. Ryoku sets those up itself.",
+    "defaults/jay/**": "Configuration files for other programs and compositors, written by upstream's installer or its colour tools. Ryoku sets those up itself.",
+    "defaults/kde/**": "Configuration files for other programs and compositors, written by upstream's installer or its colour tools. Ryoku sets those up itself.",
+    "defaults/matugen/**": "Configuration files for other programs and compositors, written by upstream's installer or its colour tools. Ryoku sets those up itself.",
+    "defaults/niri/**": "Configuration files for other programs and compositors, written by upstream's installer or its colour tools. Ryoku sets those up itself.",
+    "defaults/starship/**": "Configuration files for other programs and compositors, written by upstream's installer or its colour tools. Ryoku sets those up itself.",
+    "defaults/umbriel/**": "Configuration files for other programs and compositors, written by upstream's installer or its colour tools. Ryoku sets those up itself.",
+    "defaults/colors/**": "Configuration files for other programs and compositors, written by upstream's installer or its colour tools. Ryoku sets those up itself.",
+    "assets/sounds/generate.py": "The program that made the sounds; only the sounds and their licences ship.",
+    "snowarch/inir-hub:families/*/scenes.json": "Upstream's screenshot scenes."
+  },
+  "identityExclusions": {
+    "assets/icons/inir.svg": "The iNiR logo is not licensed for redistribution (iNiR NOTICE section 7).",
+    "mascot": "The Kira mascot is not licensed for redistribution (iNiR NOTICE section 7).",
+    "modules/common/widgets/InirMark.qml": "Draws the iNiR logo, which is not licensed for redistribution (iNiR NOTICE section 7).",
+    "modules/shared/background/widgets/mascot/**": "The Kira mascot is not licensed for redistribution (iNiR NOTICE section 7).",
+    "modules/shared/mascot/**": "The Kira mascot is not licensed for redistribution (iNiR NOTICE section 7).",
+    "snowarch/inir-hub:families/iris/components/IrisMark.qml": "The iRiS logo drawn in QML is not licensed for redistribution as Shima's own identity (iNiR NOTICE section 7); Shima already ships its own mark in its place."
+  },
+  "origin": "upstream",
+  "reason": "",
+  "rules": [
+    {
+      "from": "modules/shared/background/WebWallpaperHost.qml",
+      "to": "qml/inir/modules/shared/background/WebWallpaperHost.qml",
+      "transform": [
+        "imports:qs->inir",
+        "names:Quickshell.shellPath->Host.shellPath@inir.host",
+        "names:Quickshell.shellDir->Host.shellDir@inir.host",
+        "names:Quickshell.reload->Host.reload@inir.host",
+        "names:Quickshell.watchFiles->Host.watchFiles@inir.host",
+        "ipc:hub->shimaHub",
+        "ipc:osd->shimaOsd",
+        "imports:root-uri->inir:qml/inir",
+        "words:iNiR->Shima",
+        "words:iRiS->Shima"
+      ]
+    },
+    {
+      "from": "modules/common/**",
+      "to": "qml/inir/modules/common/**"
+    },
+    {
+      "from": "modules/shared/**",
+      "to": "qml/inir/modules/shared/**"
+    },
+    {
+      "from": "services/**",
+      "to": "qml/inir/services/**"
+    },
+    {
+      "from": "assets/**",
+      "to": "qml/inir/assets/**"
+    },
+    {
+      "from": "translations/**",
+      "to": "qml/inir/translations/**"
+    },
+    {
+      "from": "defaults/**",
+      "to": "qml/inir/defaults/**"
+    },
+    {
+      "from": "GlobalStates.qml",
+      "to": "qml/inir/GlobalStates.qml"
+    },
+    {
+      "from": "shell.qml",
+      "to": "qml/inir/ShimaShell.qml",
+      "transform": [
+        "imports:qs->inir",
+        "names:Quickshell.shellPath->Host.shellPath@inir.host",
+        "names:Quickshell.shellDir->Host.shellDir@inir.host",
+        "names:Quickshell.reload->Host.reload@inir.host",
+        "names:ShellRoot->Scope@Quickshell",
+        "ipc:hub->shimaHub",
+        "ipc:osd->shimaOsd",
+        "imports:root-uri->inir:qml/inir",
+        "words:iNiR->Shima",
+        "words:iRiS->Shima"
+      ]
+    },
+    {
+      "from": "welcome.qml",
+      "to": "qml/inir/ShimaWelcome.qml",
+      "transform": [
+        "imports:qs->inir",
+        "names:Quickshell.shellPath->Host.shellPath@inir.host",
+        "names:Quickshell.shellDir->Host.shellDir@inir.host",
+        "names:Quickshell.reload->Host.reload@inir.host",
+        "names:Quickshell.watchFiles->Host.watchFiles@inir.host",
+        "names:Qt.quit->Host.closeWelcome@inir.host",
+        "ipc:hub->shimaHub",
+        "ipc:osd->shimaOsd",
+        "imports:root-uri->inir:qml/inir",
+        "words:iNiR->Shima",
+        "words:iRiS->Shima"
+      ]
+    },
+    {
+      "from": "VERSION",
+      "to": "qml/inir/VERSION"
+    },
+    {
+      "from": "snowarch/inir-hub:families/ii/**",
+      "to": "qml/inir/modules/ii/**"
+    },
+    {
+      "from": "snowarch/inir-hub:families/iris/**",
+      "to": "qml/inir/modules/iris/**"
+    },
+    {
+      "from": "snowarch/inir-hub:families/waffle/**",
+      "to": "qml/inir/modules/waffle/**"
+    },
+    {
+      "from": "snowarch/inir-hub:families/nihil/**",
+      "to": "qml/inir/modules/nihil/**"
+    },
+    {
+      "from": "snowarch/inir-hub:families/ansi/**",
+      "to": "qml/inir/modules/ansi/**"
+    },
+    {
+      "from": "dots/sddm/pixel/**",
+      "to": "qml/inir/dots/sddm/pixel/**"
+    }
+  ],
+  "schema": 2,
+  "transform": [
+    "imports:qs->inir",
+    "names:Quickshell.shellPath->Host.shellPath@inir.host",
+    "names:Quickshell.shellDir->Host.shellDir@inir.host",
+    "names:Quickshell.reload->Host.reload@inir.host",
+    "names:Quickshell.watchFiles->Host.watchFiles@inir.host",
+    "names:Qt.quit->Host.closeSettings@inir.host",
+    "ipc:hub->shimaHub",
+    "ipc:osd->shimaOsd",
+    "imports:root-uri->inir:qml/inir",
+    "words:iNiR->Shima",
+    "words:iRiS->Shima"
+  ],
+  "upstreams": [
+    {
+      "branch": "main",
+      "repo": "snowarch/iNiR",
+      "revision": "38c686f530695a143e4345338fa119705c1bbfd0"
+    },
+    {
+      "branch": "main",
+      "repo": "snowarch/inir-hub",
+      "revision": "934a56fa572e5b8dd3864fa8a251a85bea2f5325"
+    }
+  ],
+  "watch": [
+    {
+      "watch": "inir-options"
+    },
+    {
+      "watch": "inir-helper-verbs"
+    },
+    {
+      "watch": "folders",
+      "path": "snowarch/inir-hub:families/*",
+      "known": [
+        "ansi",
+        "ii",
+        "iris",
+        "nihil",
+        "waffle"
+      ]
+    }
+  ]
+}

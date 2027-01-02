@@ -25,6 +25,7 @@ import hashlib
 import json
 import os
 import re
+import signal
 import shutil
 import subprocess
 import sys
@@ -44,7 +45,8 @@ WALLPAPERS_DIR = os.path.join(XDG_DATA_HOME, "wallpapers")
 # mpvpaper over the still awww shows.
 # One frame of each video, for the palette and for everything that draws the
 # wallpaper as a picture (the lock, the overview, the arranging desk).
-POSTERS_DIR = os.path.join(XDG_CACHE_HOME, "impasto", "posters")
+POSTERS_DIR = os.path.join(XDG_CACHE_HOME, "percent-shell", "posters")
+LEGACY_POSTERS_DIR = os.path.join(XDG_CACHE_HOME, "percentshell", "posters")
 STATE_DIR = os.path.join(XDG_STATE_HOME, "quickshell")
 STATE_FILE = os.path.join(STATE_DIR, "state.json")
 TERMINAL_PALETTE_FILE = os.path.join(STATE_DIR, "kitty-palette.conf")
@@ -56,6 +58,7 @@ TERMINAL_GROUND_FILE = os.path.join(STATE_DIR, "kitty-ground.conf")
 # instance. Reaching none is fine: new terminals read the fragment anyway.
 XDG_RUNTIME_DIR = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
 KITTY_SOCKETS = os.path.join(XDG_RUNTIME_DIR, "kitty.sock*")
+SWAYBG_PID_FILE = os.path.join(XDG_RUNTIME_DIR, "percent-shell-swaybg.pid")
 
 # The terminal background: the accent scaled towards black, so it follows the
 # wallpaper and always stays dark. The palette's own background is not used
@@ -103,7 +106,7 @@ DYNAMIC_COLORS_FILE = os.path.join(STATE_DIR, "dynamic-colors.json")
 # ignores absolute paths, so the theme is written there. ./setup never touches
 # files it did not install, so the two can share the directory.
 BTOP_DIR = os.path.join(XDG_CONFIG_HOME, "btop")
-BTOP_THEME_FILE = os.path.join(BTOP_DIR, "themes", "impasto.theme")
+BTOP_THEME_FILE = os.path.join(BTOP_DIR, "themes", "percentshell.theme")
 
 # GTK reads gtk.css only from its own config directory.
 GTK3_DIR = os.path.join(XDG_CONFIG_HOME, "gtk-3.0")
@@ -132,13 +135,13 @@ GTK_LIGHT_ABOVE = 0.5
 # is touched (papirus-folders needs root for that). A theme of our own, rather
 # than overrides in a local Papirus-Dark/, can be deleted cleanly and never
 # shadows the package's files.
-ICON_THEME_NAME = "impasto"
+ICON_THEME_NAME = "percentshell"
 ICON_THEME_DIR = os.path.join(XDG_DATA_HOME, "icons", ICON_THEME_NAME)
 ICON_INDEX_FILE = os.path.join(ICON_THEME_DIR, "index.theme")
 
 # Records the swatch last written, so a push that lands on the same one skips
 # rebuilding ~2000 symlinks.
-ICON_STAMP_FILE = os.path.join(ICON_THEME_DIR, "impasto.colour")
+ICON_STAMP_FILE = os.path.join(ICON_THEME_DIR, "percentshell.colour")
 
 ICON_SOURCE_THEME = "Papirus-Dark"
 ICON_INHERITS = (ICON_SOURCE_THEME, "Adwaita", "hicolor")
@@ -176,7 +179,7 @@ ICON_GREY_BELOW = 0.15
 # enough. No class names, which Discord hashes per build.
 VESKTOP_DIR = os.path.join(XDG_CONFIG_HOME, "vesktop")
 VESKTOP_THEMES_DIR = os.path.join(VESKTOP_DIR, "themes")
-VESKTOP_THEME_FILE = os.path.join(VESKTOP_THEMES_DIR, "impasto.css")
+VESKTOP_THEME_FILE = os.path.join(VESKTOP_THEMES_DIR, "percentshell.css")
 
 # Vencord's own settings, where a theme is ticked. Only `./setup vesktop`
 # writes it, once, with Vesktop closed; the push never does.
@@ -207,7 +210,7 @@ VESKTOP_STEPS = (100, 130, 160, 200, 230, 260, 300, 330, 360, 400, 430, 460,
 SPICETIFY_DIR = (os.environ.get("SPICETIFY_CONFIG")
                  or os.path.join(XDG_CONFIG_HOME, "spicetify"))
 SPICETIFY_CONFIG_FILE = os.path.join(SPICETIFY_DIR, "config-xpui.ini")
-SPICETIFY_THEME_DIR = os.path.join(SPICETIFY_DIR, "Themes", "impasto")
+SPICETIFY_THEME_DIR = os.path.join(SPICETIFY_DIR, "Themes", "percentshell")
 SPICETIFY_COLORS_FILE = os.path.join(SPICETIFY_THEME_DIR, "color.ini")
 
 # Spotify has one ground with cards on it. The sidebar and player bar sit on
@@ -221,14 +224,14 @@ SPICETIFY_DISABLED = 0.45
 # VSCodium colour themes are extensions. The push writes a manifest and the
 # theme JSON into ~/.vscode-oss/extensions/ (VSCodium's dataFolderName), which
 # the editor loads on its next window without anything being installed.
-VSCODIUM_EXTENSION_DIR = os.path.expanduser("~/.vscode-oss/extensions/impasto")
+VSCODIUM_EXTENSION_DIR = os.path.expanduser("~/.vscode-oss/extensions/percentshell")
 VSCODIUM_MANIFEST_FILE = os.path.join(VSCODIUM_EXTENSION_DIR, "package.json")
 VSCODIUM_THEME_FILE = os.path.join(VSCODIUM_EXTENSION_DIR, "themes",
-                                   "impasto-color-theme.json")
+                                   "percentshell-color-theme.json")
 
 # The theme's name in the picker and in `workbench.colorTheme`. The push never
 # selects it, so a theme picked by hand stays picked.
-VSCODIUM_LABEL = "Impasto"
+VSCODIUM_LABEL = "PercentShell"
 
 # Merged whole by `./setup vscodium`. The pushes only rewrite, in place, the
 # values that follow the palette and the font, and only where they are set.
@@ -269,7 +272,7 @@ VSCODIUM_ANSI = {
 # repository; changes made in the qt6ct GUI are overwritten on the next push.
 QT6CT_DIR = os.path.join(XDG_CONFIG_HOME, "qt6ct")
 QT6CT_CONFIG_FILE = os.path.join(QT6CT_DIR, "qt6ct.conf")
-QT6CT_COLORS_FILE = os.path.join(QT6CT_DIR, "colors", "impasto.conf")
+QT6CT_COLORS_FILE = os.path.join(QT6CT_DIR, "colors", "percentshell.conf")
 
 # Fusion draws every widget from the palette; Kvantum would bring its own SVG
 # theme.
@@ -309,7 +312,7 @@ KDE_RAISED_SETS = ("Button", "Tooltip", "Header")
 
 # kdeglobals is merged through a parser that drops comments, so the scheme
 # name is the only marker of what wrote it.
-KDE_SCHEME_NAME = "Impasto"
+KDE_SCHEME_NAME = "PercentShell"
 
 # How far ForegroundInactive on a selection fades towards the accent.
 KDE_SELECTION_QUIET = 0.35
@@ -358,7 +361,7 @@ SYNTAX_SCOPES = (
 # yazi resolves `[flavor] dark` by name to flavors/<name>.yazi/, which holds
 # the interface theme and a tmTheme for the preview pane.
 YAZI_DIR = os.path.join(XDG_CONFIG_HOME, "yazi")
-YAZI_FLAVOR_DIR = os.path.join(YAZI_DIR, "flavors", "impasto.yazi")
+YAZI_FLAVOR_DIR = os.path.join(YAZI_DIR, "flavors", "percentshell.yazi")
 YAZI_FLAVOR_FILE = os.path.join(YAZI_FLAVOR_DIR, "flavor.toml")
 YAZI_TMTHEME_FILE = os.path.join(YAZI_FLAVOR_DIR, "tmtheme.xml")
 
@@ -377,7 +380,7 @@ YAZI_CAP_CLOSE = "\ue0b4"
 # neovim finds colourschemes on its runtimepath, which the config extends, so
 # this one stays in the state directory instead of ~/.config/nvim.
 NVIM_DIR = os.path.join(STATE_DIR, "nvim")
-NVIM_COLORS_FILE = os.path.join(NVIM_DIR, "colors", "impasto.lua")
+NVIM_COLORS_FILE = os.path.join(NVIM_DIR, "colors", "percentshell.lua")
 
 # neovim's default server socket: $XDG_RUNTIME_DIR/nvim.<pid>.0.
 NVIM_SOCKETS = os.path.join(XDG_RUNTIME_DIR, "nvim.*.0")
@@ -400,7 +403,7 @@ IMV_OVERLAY_FONT = "monospace:11"
 # cava resolves `theme` by name inside themes/, and a running cava can be told
 # to reload it.
 CAVA_DIR = os.path.join(XDG_CONFIG_HOME, "cava")
-CAVA_THEME_FILE = os.path.join(CAVA_DIR, "themes", "impasto")
+CAVA_THEME_FILE = os.path.join(CAVA_DIR, "themes", "percentshell")
 
 # The bars run from near the terminal ground up to the brightest accent,
 # across the accent/accentHover pair. No red: loudness is not a warning.
@@ -447,6 +450,67 @@ def save_state(state):
 def get_current_motion():
     motion = load_state().get("currentMotion") or ""
     return motion if os.path.isfile(motion) else ""
+
+
+def swaybg_pid():
+    """Return the PID of the swaybg process started by this shell, if alive."""
+    try:
+        with open(SWAYBG_PID_FILE, encoding="ascii") as handle:
+            pid = int(handle.read().strip())
+        os.kill(pid, 0)
+        return pid
+    except ProcessLookupError:
+        try:
+            os.unlink(SWAYBG_PID_FILE)
+        except OSError:
+            pass
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def stop_swaybg():
+    """Stop only the swaybg process owned by PercentShell."""
+    pid = swaybg_pid()
+    if pid is not None:
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        except OSError as error:
+            sys.stderr.write(f"Cannot stop the previous swaybg process: {error}\n")
+    try:
+        os.unlink(SWAYBG_PID_FILE)
+    except OSError:
+        pass
+
+
+def start_swaybg(image_path):
+    """Apply a static wallpaper with Debian's swaybg when awww is unavailable."""
+    if not shutil.which("swaybg"):
+        sys.stderr.write("Neither awww nor swaybg is installed; no wallpaper backend is available\n")
+        return False
+    if not os.path.isfile(image_path):
+        sys.stderr.write(f"Wallpaper not found: {image_path}\n")
+        return False
+    stop_swaybg()
+    try:
+        process = subprocess.Popen(
+            ["swaybg", "-i", image_path, "-m", "fill"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        os.makedirs(os.path.dirname(SWAYBG_PID_FILE), exist_ok=True)
+        temporary = SWAYBG_PID_FILE + ".tmp"
+        with open(temporary, "w", encoding="ascii") as handle:
+            handle.write(str(process.pid))
+        os.replace(temporary, SWAYBG_PID_FILE)
+        return True
+    except OSError as error:
+        sys.stderr.write(f"swaybg failed: {error}\n")
+        return False
 
 
 def get_current_wallpaper():
@@ -552,6 +616,12 @@ def poster_of(video):
     if not shutil.which("ffmpeg"):
         sys.stderr.write("ffmpeg not found; a video wallpaper needs it for its palette\n")
         return ""
+    if os.path.isdir(LEGACY_POSTERS_DIR) and not os.path.exists(POSTERS_DIR):
+        os.makedirs(os.path.dirname(POSTERS_DIR), exist_ok=True)
+        try:
+            shutil.move(LEGACY_POSTERS_DIR, POSTERS_DIR)
+        except OSError as error:
+            sys.stderr.write(f"Cannot migrate the previous poster cache: {error}\\n")
     os.makedirs(POSTERS_DIR, exist_ok=True)
     try:
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-frames:v", "1", poster],
@@ -564,7 +634,7 @@ def poster_of(video):
 
 # The name the waiting shell runs under, so a video still waiting to start
 # is stopped with the ones already playing.
-MOTION_TAG = "impasto-motion"
+MOTION_TAG = "percentshell-motion"
 
 
 def stop_motion():
@@ -923,7 +993,7 @@ def build_btop_theme(colors):
 
     lines = [
         "# GENERATED by scripts/theme_manager.py on every palette change.",
-        "# Read by btop as `color_theme = \"impasto\"`; edits here are lost at the",
+        "# Read by btop as `color_theme = \"percentshell\"`; edits here are lost at the",
         "# next theme switch.",
         "#",
         "# btop wants forty-eight colours and a palette here carries thirteen.",
@@ -977,7 +1047,7 @@ def build_cava_theme(colors):
     background = terminal_background(colors)
     lines = [
         "# GENERATED by scripts/theme_manager.py on every palette change.",
-        "# Read by cava as `theme = 'impasto'`; edits here are lost at the next",
+        "# Read by cava as `theme = 'percentshell'`; edits here are lost at the next",
         "# theme switch, and a running cava is signalled to re-read it.",
         "#",
         "# Four stops in one family, bottom to top. The island draws the same",
@@ -1075,7 +1145,7 @@ def build_yazi_flavor(colors):
     caps = f'{{ open = "{YAZI_CAP_OPEN}", close = "{YAZI_CAP_CLOSE}" }}'
     return "\n".join([
         "# GENERATED by scripts/theme_manager.py on every palette change.",
-        "# Read by yazi as `[flavor] dark = \"impasto\"`; edits here are lost at",
+        "# Read by yazi as `[flavor] dark = \"percentshell\"`; edits here are lost at",
         "# the next theme switch, and yazi has to be reopened to see it.",
         "#",
         "# Backgrounds are set only where something has to sit on one, so the",
@@ -1244,7 +1314,7 @@ def build_yazi_tmtheme(colors):
         "<!-- Read by yazi as the active flavour's tmTheme; edits here are lost. -->",
         '<plist version="1.0">',
         "<dict>",
-        "  <key>name</key><string>impasto</string>",
+        "  <key>name</key><string>percentshell</string>",
         "  <key>settings</key>",
         "  <array>",
         "    <dict>",
@@ -1963,7 +2033,7 @@ def write_kde_colors(colors):
             parser.set(section, key, value)
 
     # Written to a temporary file and renamed, so it is never left truncated.
-    temporary = KDEGLOBALS_FILE + ".impasto"
+    temporary = KDEGLOBALS_FILE + ".percentshell"
     try:
         with open(temporary, "w", encoding="utf-8") as handle:
             parser.write(handle, space_around_delimiters=False)
@@ -2217,10 +2287,10 @@ def build_vesktop_css(colors):
     # Vencord reads this header to list the theme.
     lines = [
         "/**",
-        " * @name impasto",
+        " * @name percentshell",
         " * @description The desk's palette, written by theme_manager.py on",
         " *   every palette push. Edits here are lost at the next switch.",
-        " * @author impasto",
+        " * @author percentshell",
         " */",
         "",
         # Also on the theme classes: Discord sets .theme-dark on a wrapper div,
@@ -2270,7 +2340,7 @@ def tick_vesktop_theme():
     if name in themes:
         return True
     settings["enabledThemes"] = themes + [name]
-    temporary = VESKTOP_SETTINGS_FILE + ".impasto"
+    temporary = VESKTOP_SETTINGS_FILE + ".percentshell"
     try:
         os.makedirs(os.path.dirname(VESKTOP_SETTINGS_FILE), exist_ok=True)
         with open(temporary, "w", encoding="utf-8") as handle:
@@ -2376,7 +2446,7 @@ def refresh_spotify():
 
     `spicetify refresh` rewrites the stylesheets in Apps/xpui and nothing
     else: no re-patch and no restart, so a running client keeps its colours
-    until it next starts. Only when the impasto theme is the selected one and
+    until it next starts. Only when the percentshell theme is the selected one and
     the client is patched and writable; the first patch is `./setup spotify`.
     Last in the push, since spicetify may ask the network for a new version.
     """
@@ -2390,7 +2460,7 @@ def refresh_spotify():
     if not parser.has_section("Setting"):
         return
     setting = parser["Setting"]
-    if setting.get("current_theme", "").strip() != "impasto":
+    if setting.get("current_theme", "").strip() != "percentshell":
         return
     spotify = os.path.expandvars(setting.get("spotify_path", "").strip())
     xpui = os.path.join(spotify, "Apps", "xpui")
@@ -2743,7 +2813,7 @@ def build_nvim_colorscheme(colors):
         'if vim.fn.exists("syntax_on") == 1 then vim.cmd("syntax reset") end',
         "",
         "vim.o.termguicolors = true",
-        'vim.g.colors_name = "impasto"',
+        'vim.g.colors_name = "percentshell"',
         "",
         "local hl = vim.api.nvim_set_hl",
         "",
@@ -2781,7 +2851,7 @@ def push_nvim_colorscheme(colors):
     for socket_path in sorted(glob.glob(NVIM_SOCKETS)):
         result = subprocess.run(
             [nvim, "--server", socket_path, "--remote-expr",
-             'luaeval("tostring(pcall(vim.cmd.colorscheme, \'impasto\'))")'],
+             'luaeval("tostring(pcall(vim.cmd.colorscheme, \'percentshell\'))")'],
             capture_output=True, text=True, timeout=5)
         if result.returncode != 0:
             # A stale socket from a closed neovim; keep going.
@@ -2800,11 +2870,11 @@ def build_vscodium_manifest(colors):
                         colors.get("accent", "#0a84ff"))
     lit = luminance(*hex_to_rgb(ground)) > GTK_LIGHT_ABOVE
     manifest = {
-        "name": "impasto",
+        "name": "percentshell",
         "displayName": VSCODIUM_LABEL,
         "description": "The wallpaper's palette. Generated; edits are lost.",
         "version": "1.0.0",
-        "publisher": "impasto",
+        "publisher": "percentshell",
         "engines": {"vscode": "^1.0.0"},
         "categories": ["Themes"],
         "contributes": {
@@ -3304,8 +3374,8 @@ def target_enabled(target):
     shell hands the list over in the environment, ahead of the file's write.
     """
     try:
-        if os.environ.get("IMPASTO_THEME_TARGETS"):
-            targets = json.loads(os.environ["IMPASTO_THEME_TARGETS"])
+        if os.environ.get("PERCENTSHELL_THEME_TARGETS"):
+            targets = json.loads(os.environ["PERCENTSHELL_THEME_TARGETS"])
         else:
             with open(SHELL_SETTINGS_FILE, encoding="utf-8") as handle:
                 targets = json.load(handle).get("themeTargets")
@@ -3445,7 +3515,7 @@ def update_vscodium_settings(values):
 
     for start, end, value in sorted(edits, reverse=True):
         text = text[:start] + value + text[end:]
-    temporary = VSCODIUM_SETTINGS_FILE + ".impasto"
+    temporary = VSCODIUM_SETTINGS_FILE + ".percentshell"
     try:
         with open(temporary, "w", encoding="utf-8") as handle:
             handle.write(text)
@@ -3575,7 +3645,7 @@ def write_vscodium_settings(colors):
             return False
 
     settings.update(build_vscodium_settings(colors))
-    temporary = VSCODIUM_SETTINGS_FILE + ".impasto"
+    temporary = VSCODIUM_SETTINGS_FILE + ".percentshell"
     try:
         os.makedirs(os.path.dirname(VSCODIUM_SETTINGS_FILE), exist_ok=True)
         with open(temporary, "w", encoding="utf-8") as handle:
@@ -3815,7 +3885,7 @@ def build_zen_css(colors):
 def build_zen_prefs():
     """user.js, written whole: Firefox never writes to it."""
     lines = [
-        "// Written by impasto. github.com/andreumassanet/impasto",
+        "// Written by percentshell. github.com/andreumassanet/impasto",
         "// Read at startup and never written back, which is why it is here",
         "// and not in prefs.js.",
         "",
@@ -4003,6 +4073,7 @@ def set_wallpaper(chosen, transition="wipe"):
     stop_motion()
 
     if shutil.which("awww"):
+        stop_swaybg()
         if transition not in WALLPAPER_TRANSITIONS:
             transition = "wipe"
         command = ["awww", "img", image_path, "--transition-type", transition,
@@ -4016,6 +4087,14 @@ def set_wallpaper(chosen, transition="wipe"):
             stderr = result.stderr.decode(errors="replace").strip()
             sys.stderr.write(f"awww failed: {stderr or f'exit {result.returncode}'}\n")
             return False
+    elif shutil.which("swaybg"):
+        if transition not in ("none", ""):
+            sys.stderr.write("swaybg fallback: wallpaper transitions are unavailable; applying a static wallpaper\n")
+        if not start_swaybg(image_path):
+            return False
+    else:
+        sys.stderr.write("No supported wallpaper daemon found (install awww or swaybg)\n")
+        return False
 
     if motion:
         start_motion(motion, delay=1)
@@ -4041,6 +4120,14 @@ def restore_wallpaper():
     (the caller retries; at login this races awww-daemon's startup).
     """
     if not shutil.which("awww"):
+        current = get_current_wallpaper()
+        if not current:
+            return 0
+        if swaybg_pid() is None and not start_swaybg(current):
+            return 1
+        motion = get_current_motion()
+        if motion and not motion_running():
+            start_motion(motion)
         return 0
     try:
         result = subprocess.run(["awww", "query"],

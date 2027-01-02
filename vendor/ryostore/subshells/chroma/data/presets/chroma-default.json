@@ -1,0 +1,11 @@
+{
+  "components": {
+    "bar": "chroma",
+    "launcher": "chroma-launcher",
+    "clipboard": "chroma-clipboard",
+    "sidebar": "chroma-control",
+    "osd": "chroma-osd",
+    "notification": "chroma-toast"
+  },
+  "settings": {}
+}

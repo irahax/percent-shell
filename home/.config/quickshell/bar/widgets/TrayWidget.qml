@@ -48,15 +48,15 @@ Item {
         id: ground
 
         anchors.fill: parent
-        radius: height / 2
-        color: root.chromeless ? "transparent" : Theme.islandGround
-        border.color: Theme.islandRim
-        border.width: root.chromeless ? 0 : 1
+        radius: Theme.barCapsuleRadius
+        color: root.chromeless ? "transparent" : Theme.barSurfaceIn(QsWindow.window)
+        border.color: Theme.barRimIn(QsWindow.window)
+        border.width: root.chromeless ? 0 : Theme.barBorderWidth
     }
 
     GlassSheen {
         shape: ground
-        visible: Theme.glass && !root.chromeless
+        visible: Theme.barSheenEnabled && Theme.glass && !root.chromeless
     }
 
     Row {
@@ -81,8 +81,8 @@ Item {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: height / 2
-                    color: Theme.surfaceHoverIn(QsWindow.window)
+                    radius: Theme.barChipRadius
+                    color: Theme.barHoverIn(QsWindow.window)
                     opacity: mouse.containsMouse || entry.open ? 1 : 0
 
                     Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
@@ -124,8 +124,8 @@ Item {
 
             Rectangle {
                 anchors.fill: parent
-                radius: height / 2
-                color: Theme.surfaceHoverIn(QsWindow.window)
+                radius: Theme.barChipRadius
+                color: Theme.barHoverIn(QsWindow.window)
                 opacity: more.containsMouse ? 1 : 0
             }
 

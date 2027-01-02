@@ -39,7 +39,7 @@ Singleton {
     // do-not-disturb silences it like the rest.
     onRequested: (icon, label, progress) => {
         if (root.style === "notification" && progress < 0)
-            Quickshell.execDetached(["notify-send", "--app-name=Impasto",
+            Quickshell.execDetached(["notify-send", "--app-name=PercentShell",
                 "--expire-time=2500", "--hint=boolean:transient:true", "--", label])
     }
 

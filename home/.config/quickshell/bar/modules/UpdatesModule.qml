@@ -48,6 +48,8 @@ Item {
                 const parts = []
                 if (UpdatesService.tool === "pacman")
                     parts.push(Tr.t("as of the last sync"))
+                else if (UpdatesService.tool === "apt")
+                    parts.push(Tr.t("using the local APT package lists"))
                 if (UpdatesService.age !== "")
                     parts.push(Tr.t("checked %1").arg(UpdatesService.age))
                 return parts.join(" · ")

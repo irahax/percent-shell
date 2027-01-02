@@ -2,7 +2,7 @@
 # ╭──────────────────────────────────────────────────────────────────────────╮
 # │                                                                          │
 # │   V E R S I O N                                                          │
-# │   the checkout impasto was installed from · what it has waiting          │
+# │   the checkout percentshell was installed from · what it has waiting          │
 # │                                                                          │
 # │   github.com/andreumassanet/impasto                                      │
 # │                                                                          │

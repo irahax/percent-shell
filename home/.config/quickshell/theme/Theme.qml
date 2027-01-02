@@ -34,7 +34,7 @@ QtObject {
     // frosted over the blur, lit harder. `island` stays opaque for what is
     // cut out of it; the island, the capsules and the toasts are painted in
     // `islandGround`, and what sits on them in white washes.
-    // Game mode is solid everywhere: no glass to blur behind.
+    // Reduced effects mode is solid everywhere: no glass to blur behind.
     readonly property string surfaceStyle: SettingsService.gameMode ? "classic" : SettingsService.surfaceStyle
     readonly property bool solid: !root.seeThrough(root.surfaceStyle)
     readonly property bool glass: root.seeThrough(root.surfaceStyle)
@@ -129,6 +129,29 @@ QtObject {
 
     function borderIn(window: var): color {
         return root.veilLineOf(root.styleIn(window))
+    }
+
+    // Bar-only material helpers. They preserve the selected shell surface
+    // while allowing each bar design to apply its own accent tint.
+    function barTint(base: color): color {
+        const amount = root.barDesign.tint
+        return amount <= 0 ? base
+            : Qt.tint(base, Qt.rgba(root.accent.r, root.accent.g, root.accent.b, amount))
+    }
+
+    function barSurfaceIn(window: var): color {
+        return root.barTint(root.groundOf(root.styleIn(window)))
+    }
+
+    function barHoverIn(window: var): color {
+        return root.barTint(root.surfaceHoverIn(window))
+    }
+
+    function barRimIn(window: var): color {
+        const amount = root.barDesign.rimTint
+        const base = root.rimOf(root.styleIn(window))
+        return amount <= 0 ? base
+            : Qt.tint(base, Qt.rgba(root.accent.r, root.accent.g, root.accent.b, amount))
     }
     // The outline of the island, the capsules and the desk's widgets: the
     // hairline on solid, a line of light on glass.
@@ -225,14 +248,6 @@ QtObject {
     readonly property color privacyCamera: root.indicatorGood
     readonly property color privacyScreen: "#0a84ff"
 
-    // One coat per pet species. Fixed, so a pet looks the same on every
-    // wallpaper and palette.
-    readonly property color petDot: "#cba6f7"
-    readonly property color petSprout: "#a6e3a1"
-    readonly property color petEmber: "#f38ba8"
-    readonly property color petSol: "#f9e2af"
-    readonly property color petDrift: "#89b4fa"
-
     // Ground and ink over photographs. Fixed, since the ground is always dark.
     readonly property color scrim: "#bf000000"
     // Not `onScrim`: QML parses "on" + capital as a signal handler.
@@ -298,7 +313,16 @@ QtObject {
     // band are all one capsule tall.
     readonly property int capsuleHeight: SettingsService.barHeight
     readonly property int barTopMargin: SettingsService.barMargin
-    readonly property int capsuleSpacing: 8
+    readonly property var barDesign: BarDesignService.current
+    readonly property real barCapsuleRadius: Math.min(root.capsuleHeight / 2,
+        root.capsuleHeight * root.barDesign.capsuleRoundness)
+    readonly property real barChipRadius: Math.min(root.capsuleHeight / 2,
+        root.capsuleHeight * root.barDesign.chipRoundness)
+    readonly property real barIslandRadius: Math.min(root.capsuleHeight / 2,
+        root.capsuleHeight * root.barDesign.islandRoundness)
+    readonly property int capsuleSpacing: root.barDesign.gap
+    readonly property real barBorderWidth: root.barDesign.border
+    readonly property bool barSheenEnabled: root.barDesign.sheen && !SettingsService.gameMode
 
     // Exclusive zone: exactly what the bar paints. Hyprland adds `gaps_out`
     // below it, so reserving more leaves a larger top gap than on the other
@@ -553,11 +577,11 @@ QtObject {
 
     // ── MOTION ──────────────────────────────────────────────────────────────
 
-    // Game mode stills the shell whatever the pace says: nothing morphs and
+    // Reduced effects mode stills the shell whatever the pace says: nothing morphs and
     // nothing loops while it is on.
     readonly property real motion: SettingsService.gameMode ? 0 : SettingsService.motionScale / 100
     readonly property bool lively: !SettingsService.gameMode
-    // The shell's own shadows are blurred on the GPU, so game mode drops them
+    // The shell's own shadows are blurred on the GPU, so reduced effects mode drops them
     // with the compositor's; the settings come back when it is off.
     readonly property bool barShadowShown: SettingsService.barShadow && !SettingsService.gameMode
     readonly property bool dockShadowShown: SettingsService.dockShadow && !SettingsService.gameMode

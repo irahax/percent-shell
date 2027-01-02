@@ -94,7 +94,7 @@ hl.window_rule({
 --   installer from Settings
 hl.window_rule({
     name  = "shell-terminal",
-    match = { class = "^(impasto-packages|impasto-update)$" },
+    match = { class = "^(percentshell-packages|percentshell-update)$" },
 
     float  = true,
     center = true,
@@ -200,8 +200,8 @@ hl.window_rule({
 -- entire wallpaper gets blurred. 0.12 matches the bar and the dock, and is
 -- below the widget opacity slider's 20% floor.
 hl.layer_rule({
-    name  = "impasto-desktop-blur",
-    match = { namespace = "^(impasto-desktop)$" },
+    name  = "percentshell-desktop-blur",
+    match = { namespace = "^(percentshell-desktop)$" },
 
     blur         = true,
     ignore_alpha = 0.12,

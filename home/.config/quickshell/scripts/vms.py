@@ -26,7 +26,7 @@
     delete NAME                   the machine, its disk and its download
 
 A machine is `NAME.conf` beside a `NAME/` directory under
-$XDG_DATA_HOME/impasto/machines, as quickget writes them; the system, release
+$XDG_DATA_HOME/percent-shell/machines (migrated from the old PercentShell directory), as quickget writes them; the system, release
 and edition it came from are added to the configuration, where quickemu
 ignores them. Machines always boot headless with SPICE on, so a window can be
 opened, closed and opened again without stopping one. The QEMU monitor socket
@@ -46,8 +46,12 @@ from typing import NoReturn
 
 DATA = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
 CACHE = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
-HOME = os.path.join(DATA, "impasto", "machines")
-CATALOG = os.path.join(CACHE, "impasto", "vm-catalog.json")
+APP_DATA = "percent-shell"
+LEGACY_APP_DATA = "percentshell"
+HOME = os.path.join(DATA, APP_DATA, "machines")
+LEGACY_HOME = os.path.join(DATA, LEGACY_APP_DATA, "machines")
+CATALOG = os.path.join(CACHE, APP_DATA, "vm-catalog.json")
+LEGACY_CATALOG = os.path.join(CACHE, LEGACY_APP_DATA, "vm-catalog.json")
 
 # How old the cached catalogue may be before it is fetched again.
 CATALOG_AGE = 7 * 24 * 3600
@@ -214,10 +218,10 @@ def describe(name):
             started = 0
     return {
         "name": name,
-        "title": conf.get("impasto_title") or name,
-        "os": conf.get("impasto_os") or "",
-        "release": conf.get("impasto_release") or "",
-        "edition": conf.get("impasto_edition") or "",
+        "title": conf.get("percentshell_title") or name,
+        "os": conf.get("percentshell_os") or "",
+        "release": conf.get("percentshell_release") or "",
+        "edition": conf.get("percentshell_edition") or "",
         "guest": conf.get("guest_os", "linux"),
         "cores": conf.get("cpu_cores", ""),
         "ram": conf.get("ram", ""),
@@ -373,8 +377,8 @@ def cmd_create(args):
         fail(tail[-1] if tail else "quickget failed")
     name = new[0]
     path = os.path.join(HOME, f"{name}.conf")
-    changes = {"impasto_os": system, "impasto_release": release,
-               "impasto_edition": edition, "impasto_title": title or name}
+    changes = {"percentshell_os": system, "percentshell_release": release,
+               "percentshell_edition": edition, "percentshell_title": title or name}
     if cores.isdigit():
         changes["cpu_cores"] = cores
     if re.fullmatch(r"\d+", ram):
@@ -506,9 +510,33 @@ COMMANDS = {
 }
 
 
+def migrate_legacy_storage():
+    """Move the previous PercentShell VM store once, without overwriting user data."""
+    if os.path.isdir(LEGACY_HOME) and not os.path.exists(HOME):
+        os.makedirs(os.path.dirname(HOME), exist_ok=True)
+        try:
+            os.replace(LEGACY_HOME, HOME)
+        except OSError:
+            try:
+                shutil.move(LEGACY_HOME, HOME)
+            except OSError as error:
+                print(f"Cannot migrate legacy VM directory: {error}", file=sys.stderr)
+                return False
+
+    if os.path.isfile(LEGACY_CATALOG) and not os.path.exists(CATALOG):
+        os.makedirs(os.path.dirname(CATALOG), exist_ok=True)
+        try:
+            shutil.copy2(LEGACY_CATALOG, CATALOG)
+        except OSError as error:
+            print(f"Cannot migrate the cached VM catalogue: {error}", file=sys.stderr)
+    return True
+
+
 def main():
     if len(sys.argv) < 2 or sys.argv[1] not in COMMANDS:
         fail("usage: vms.py " + "|".join(COMMANDS))
+    if not migrate_legacy_storage():
+        fail("could not migrate the previous VM data directory")
     os.makedirs(HOME, exist_ok=True)
     os.chdir(HOME)
     COMMANDS[sys.argv[1]](sys.argv[2:])

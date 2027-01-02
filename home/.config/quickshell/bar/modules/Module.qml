@@ -45,8 +45,6 @@ Item {
         screentime: screenTimeModule,
         stats: statsModule,
         updates: updatesModule,
-        pet: petModule,
-        games: gamesModule,
         notes: notesModule,
         tasks: tasksModule,
         notifications: notificationsModule
@@ -82,8 +80,6 @@ Item {
     Component { id: screenTimeModule; ScreenTimeModule {} }
     Component { id: statsModule;      StatsModule { compact: root.compact } }
     Component { id: updatesModule;    UpdatesModule {} }
-    Component { id: petModule;        PetModule { compact: root.compact } }
-    Component { id: gamesModule;      GamesModule {} }
     Component { id: notesModule;      NotesModule {} }
     Component { id: tasksModule;      TasksModule {} }
     Component { id: notificationsModule; NotificationsModule {} }

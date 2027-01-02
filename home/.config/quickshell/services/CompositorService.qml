@@ -159,7 +159,7 @@ Singleton {
         OsdService.requested(next.icon, `${Tr.t("Layout")} · ${Tr.t(next.label)}`, -1)
     }
 
-    // ── GAME MODE ───────────────────────────────────────────────────────────
+    // ── REDUCED EFFECTS MODE ───────────────────────────────────────────────────────────
     //
     // No animations, blur, shadow or glass, each push reading it over its own
     // setting. Turning it off reloads instead: blur nobody has set lives in

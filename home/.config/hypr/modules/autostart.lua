@@ -12,8 +12,8 @@
 -- Quickshell owns org.freedesktop.Notifications, so no separate notification
 -- daemon runs: only one process can hold that bus name.
 hl.on("hyprland.start", function()
-    hl.exec_cmd("qs -d")        -- · bar and notifications (quickshell)
-    hl.exec_cmd("awww-daemon")  -- · wallpaper
+    hl.exec_cmd("if command -v qs >/dev/null 2>&1; then qs -d; elif command -v quickshell >/dev/null 2>&1; then quickshell -d; fi") -- · bar and notifications (Quickshell)
+    hl.exec_cmd("if command -v awww-daemon >/dev/null 2>&1; then awww-daemon; fi")  -- · wallpaper daemon, when installed
 end)
 
 -- · plugins (see input.lua, look.lua), built by `./setup plugins`
@@ -27,7 +27,7 @@ end)
 -- reload` reports success either way; the plugin list is what says.
 local apps = require("modules.programs")
 hl.on("hyprland.start", function()
-    hl.exec_cmd('s="${XDG_STATE_HOME:-$HOME/.local/state}/impasto"; '
+    hl.exec_cmd('s="${XDG_STATE_HOME:-$HOME/.local/state}/percentshell"; '
         .. 'if test -f "$s/plugins-pending"; then r=$(cat "$s/plugins-pending"); '
         .. 'elif test -d "/var/cache/hyprpm/$USER" && { hyprpm reload; '
         .. 'hyprctl plugin list | grep -q "^no plugins loaded" && hyprpm list | grep -q true; }; then r=$(sed -n 3p "$s/version"); '

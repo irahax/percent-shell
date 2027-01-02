@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an improvement for Percent Shell.
+description: Suggest an improvement for PercentShell.
 title: "[Feature]: "
 body:
   - type: textarea

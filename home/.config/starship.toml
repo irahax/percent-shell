@@ -41,7 +41,7 @@ format = "[$path]($style) "
 truncation_length = 3
 truncation_symbol = "…/"
 
-# Otherwise the repository root itself is shown as `…/impasto`.
+# Otherwise the repository root itself is shown as `…/percentshell`.
 truncate_to_repo = false
 
 [character]

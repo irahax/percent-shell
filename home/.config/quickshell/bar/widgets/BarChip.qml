@@ -102,8 +102,8 @@ Item {
         anchors.centerIn: parent
         width: parent.width - (root.alone ? 2 : 4)
         height: root.alone ? parent.height - 2 : Theme.capsuleHeight - 8
-        radius: height / 2
-        color: Theme.surfaceHoverIn(QsWindow.window)
+        radius: Theme.barChipRadius
+        color: Theme.barHoverIn(QsWindow.window)
         opacity: mouse.containsMouse || root.open ? 1 : 0
 
         Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }

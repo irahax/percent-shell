@@ -1,0 +1,233 @@
+{
+ "itemId": "iris",
+ "version": "4.0.0",
+ "captured": "2026-12-28T10:54:01+00:00",
+ "native": true,
+ "pixelEdits": false,
+ "method": "A new account with Shima installed through the Store and applied, on a hidden niri desktop of 1920x1080 at scale 1.25; grim takes the whole output, close views are regions of it.",
+ "sourceTree": "18f6dc163527c820952321c3702ed3b8f4f3094a",
+ "desktopDesign": "system (Shima keeps its own shapes in every style)",
+ "versions": {
+  "ryoku": "1:2.1.1.r8557.g21f4a58-5",
+  "quickshell": "0.3.2-1.1",
+  "niri": "26.04-2.1",
+  "qt": "6.12.1-2"
+ },
+ "wallpaper": {
+  "path": "subshells/python/tests/capture-wallpaper.png",
+  "sha256": "5284474963857d64aa196ac0fed737a9c73d03f1d0719de10cff7e20d6235014",
+  "provenance": "subshells/python/screenshots/README.md#wallpaper-provenance"
+ },
+ "images": {
+  "families/material.png": {
+   "scene": "ii-right",
+   "region": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "sha256": "728b9d39fd598d30f12ad12d0243fcd91c114e8665c6fb8c887c1a9fab42463a"
+  },
+  "families/iris.png": {
+   "scene": "today",
+   "region": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "sha256": "a5d9afc3570d0fec3867ae906526500229b6426c9d61c240d65e677218a07fae"
+  },
+  "families/waffle.png": {
+   "scene": "waffle-launcher",
+   "region": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "sha256": "f7e6c1ebd84f7eb52572232ce8486018f1d7e53c7c50d0d4bb3e344a388a9d0b"
+  },
+  "families/nihil.png": {
+   "scene": "nihil-launcher",
+   "region": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "sha256": "d8cb38b89d6e31cecfbe9de9f007c1809b41069338c2e4658840c8eaa3c5e215"
+  },
+  "families/ansi.png": {
+   "scene": "ansi-launcher",
+   "region": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "sha256": "624fe847c1c1e197adc7ee6a931e439347a6ccfa5f6215312fcf049b8ca46131"
+  },
+  "subshell/welcome.png": {
+   "scene": "families",
+   "region": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "sha256": "cc5f43722ca035ab8883e08475ca1863c9ac46386953a51f911e48ed1fdb0a21"
+  },
+  "subshell/launcher.png": {
+   "scene": "launcher",
+   "region": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "sha256": "2d7d3bb92dd74a70c52e8fb23781dedc90f568a56e6d01f688df5296aaccce22"
+  },
+  "subshell/settings.png": {
+   "scene": "settings",
+   "region": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "sha256": "55230c995bd51e790995bddb7725b06cf9a6675877749a0f5e2b967118a17ef4"
+  },
+  "subshell/widgets.png": {
+   "scene": "widgets",
+   "region": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "sha256": "2bb4f0edc10aa31c90f75b635fc2d0ba00860c026afb750e4880a0d81d1cb2f1"
+  },
+  "bar/desktop.png": {
+   "scene": "widgets",
+   "region": [
+    0,
+    0,
+    1920,
+    480
+   ],
+   "sha256": "ca779f0c3d56cd66ad8313980328ba4555281c549aa8d8a5e1965efa7acaffba"
+  },
+  "bar/island.png": {
+   "scene": "control",
+   "region": [
+    560,
+    0,
+    800,
+    800
+   ],
+   "sha256": "9a627a6ac977506cf8de1c28ca1c3ec8d7f4aba1a4c6e5727ed5219328260c1b"
+  },
+  "bar/today.png": {
+   "scene": "today",
+   "region": [
+    1200,
+    240,
+    720,
+    680
+   ],
+   "sha256": "fdc4eb469b1dda02f75fd95c4bee3aa055b645b44b25cb92a726a4a807802299"
+  },
+  "dock/desktop.png": {
+   "scene": "widgets",
+   "region": [
+    560,
+    640,
+    800,
+    440
+   ],
+   "sha256": "db4e11dac8c4d829473e9cc1e2c50d714ddc096f7d31ed51c67ba86146608d72"
+  },
+  "dock/app-menu.png": {
+   "scene": "dock-menu",
+   "region": [
+    560,
+    640,
+    800,
+    440
+   ],
+   "sha256": "f5273b5c663a66d28333ff1df3b4bbd80c7dbb9c15133ed5c3add73afb228986"
+  },
+  "dock/compact.png": {
+   "scene": "dock-compact",
+   "region": [
+    560,
+    640,
+    800,
+    440
+   ],
+   "sha256": "8ffd27ff55d9001f728acf0a6b87e2e5660d2477c4df4e8e1b6c2315791d3493"
+  },
+  "launcher/launcher.png": {
+   "scene": "launcher",
+   "region": [
+    540,
+    200,
+    840,
+    520
+   ],
+   "sha256": "3d2148d25adc209d3edbceafac93ff5ed6c5572ba809a3077cdab3e7660f6882"
+  },
+  "launcher/search.png": {
+   "scene": "search",
+   "region": [
+    540,
+    200,
+    840,
+    520
+   ],
+   "sha256": "d37ed757ca55ff4227d5a4bab8d641c8c7f0ce55c00e69ead4a6a54423eff664"
+  },
+  "launcher/calculator.png": {
+   "scene": "calculator",
+   "region": [
+    540,
+    200,
+    840,
+    520
+   ],
+   "sha256": "a5e19fcbe11fafb90ff26386571ed8ed7c6201d7ff2b873d878c3ca7becf921b"
+  },
+  "extras/notification.png": {
+   "scene": "notification",
+   "region": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "sha256": "260c997ec91a8907fbde5e7f52f4f54a915007d0fc06ea8994f7f72ab1e5f24f"
+  },
+  "extras/cheatsheet.png": {
+   "scene": "cheatsheet",
+   "region": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "sha256": "835eb68c44d21874339ffab32f3ef73a4c7677c124fe4a788fa64d5e06c21b20"
+  },
+  "extras/clipboard.png": {
+   "scene": "clipboard",
+   "region": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "sha256": "7ee3608f33127d4e1e48e410f09f25b82cdbf484fc45f24da0f2a040f97b61ac"
+  }
+ }
+}

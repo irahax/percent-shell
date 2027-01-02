@@ -47,7 +47,7 @@ PanelWindow {
 
     // Named for the blur behind it (`windowrules.lua`), which shows only
     // through a ground that is not solid.
-    WlrLayershell.namespace: "impasto-bar"
+    WlrLayershell.namespace: "percentshell-bar"
     // A request for root rises over a full-screen window, which covers the
     // top layer; the bar goes back down once it is answered. So does a
     // volume or brightness readout on a covered screen, held up until the
@@ -731,14 +731,14 @@ PanelWindow {
                 // its own ends come in square and round as it draws in.
                 bottomLeftRadius: root.edgeToEdge ? 0 : band.radius
                 bottomRightRadius: root.edgeToEdge ? 0 : band.radius
-                color: island.surfaceColor
+                color: Theme.barTint(island.surfaceColor)
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
                 // The band is the ground here, so it carries the glass.
                 GlassSheen {
                     shape: band
-                    visible: Theme.glass && !island.paper
+                    visible: Theme.barSheenEnabled && Theme.glass && !island.paper
                     edges: !SettingsService.notched
                 }
 
@@ -762,7 +762,7 @@ PanelWindow {
                     x: modelData === 0 ? band.x : band.x + band.width - width
                     y: band.y + band.height
                     turn: modelData
-                    color: island.surfaceColor
+                    color: Theme.barTint(island.surfaceColor)
                 }
             }
 
@@ -960,7 +960,7 @@ PanelWindow {
             anchors.top: parent.top
             visible: SettingsService.notched
             mirrored: true
-            color: island.surfaceColor
+            color: Theme.barTint(island.surfaceColor)
             sheenReach: root.notchSheen
         }
 
@@ -970,7 +970,7 @@ PanelWindow {
             x: root.unified ? Math.max(root.bandX + root.bandWidth, root.islandRight) : root.islandRight
             anchors.top: parent.top
             visible: SettingsService.notched
-            color: island.surfaceColor
+            color: Theme.barTint(island.surfaceColor)
             sheenReach: root.notchSheen
         }
 

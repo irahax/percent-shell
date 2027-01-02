@@ -37,6 +37,7 @@ ShellRoot {
     // Singletons are built on first use. Each of these has to be running from
     // boot, not from the moment a panel first reads it.
     Component.onCompleted: {
+        BarDesignService.normalizeSelection()
         // Restores the saved palette.
         void ThemeService.activeId
         // Builds the launcher index ahead of the first open.
@@ -153,7 +154,7 @@ ShellRoot {
     // The space the bars keep, held per screen and never rebuilt, so swapping
     // one kind of bar for another moves no windows.
     Variants {
-        model: Quickshell.screens
+        model: BarDesignService.native ? Quickshell.screens : []
 
         BarReserve {
             required property var modelData
@@ -165,7 +166,7 @@ ShellRoot {
     Variants {
         id: bars
 
-        model: Quickshell.screens
+        model: BarDesignService.native ? Quickshell.screens : []
 
         Bar {
             required property var modelData
@@ -174,6 +175,19 @@ ShellRoot {
             live: modelData.name === root.liveScreenName
 
             onClaimed: root.claimIsland(modelData.name)
+        }
+    }
+
+    // The original Waage implementation owns its PanelWindow, layer and zone.
+    Variants {
+        model: !BarDesignService.native
+            ? (SettingsService.barEverywhere
+                ? Quickshell.screens
+                : Quickshell.screens.filter(screen => screen.name === root.liveScreenName))
+            : []
+
+        BarPackageHost {
+            packageId: BarDesignService.current.packageId
         }
     }
 
@@ -499,18 +513,6 @@ ShellRoot {
     }
 
     GlobalShortcut {
-        name: "pet"
-        description: "Open the pet"
-        onPressed: root.island?.toggle("pet")
-    }
-
-    GlobalShortcut {
-        name: "games"
-        description: "Open the games"
-        onPressed: root.island?.toggle("games")
-    }
-
-    GlobalShortcut {
         name: "notes"
         description: "Open the notes"
         onPressed: root.island?.toggle("notes")
@@ -591,11 +593,11 @@ ShellRoot {
 
     GlobalShortcut {
         name: "game"
-        description: "Turn game mode on or off"
+        description: "Toggle reduced effects mode"
         onPressed: {
             const on = !SettingsService.gameMode
             SettingsService.set("gameMode", on)
-            OsdService.requested("󰺵", Tr.t(on ? "Game mode on" : "Game mode off"), -1)
+            OsdService.requested("󰺵", Tr.t(on ? "Reduced effects on" : "Reduced effects off"), -1)
         }
     }
 
@@ -763,7 +765,7 @@ ShellRoot {
 
     // ── IPC ─────────────────────────────────────────────────────────────────
     //
-    // Everything the impasto command and `qs ipc call` can reach. Every
+    // Everything the percentshell command and `qs ipc call` can reach. Every
     // palette push hangs off WallpaperService.applied, which only fires
     // inside this process, so the file manager's "Set as Wallpaper" comes in
     // here too:

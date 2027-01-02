@@ -1,32 +1,40 @@
-<div align="center">
-
-<sub>PERCENT LINUX ECOSYSTEM · DESKTOP LAYER</sub>
-
-<h1>Percent Shell</h1>
-
-<p><strong>A Quickshell-based desktop layer for Percent Linux.</strong><br />
-A responsive bar, an expandable island, desktop widgets, and a shared visual system.</p>
-
-<p>
-  <img src="https://img.shields.io/badge/Quickshell-0.3-6D5E4F?style=flat-square" alt="Quickshell" />
-  <img src="https://img.shields.io/badge/Hyprland-supported-76513C?style=flat-square&logo=hyprland&logoColor=white" alt="Hyprland" />
-  <img src="https://img.shields.io/badge/Status-in%20development-A47B54?style=flat-square" alt="In development" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-30271E?style=flat-square" alt="GPL-3.0" /></a>
+<p align="center">
+  <img src=".github/assets/banner.jpg" alt="PercentShell — the dynamic island over a painting" width="100%">
 </p>
 
-<p>
+<h1 align="center">PercentShell</h1>
+
+<p align="center">
+  <b>A Hyprland shell whose colours come from a painting.</b><br>
+  One black island that changes shape, a desk of widgets under the windows,<br>
+  and every program around it repainted by whatever wallpaper is up.
+</p>
+
+<p align="center">
+  <a href="https://github.com/irahax/percent-shell/actions/workflows/check.yml"><img src="https://github.com/irahax/percent-shell/actions/workflows/check.yml/badge.svg" alt="check"></a>
+  <img src="https://img.shields.io/badge/Arch%20%2B%20Debian-supported-1793d1?style=flat-square" alt="Arch and Debian support">
+  <img src="https://img.shields.io/badge/Hyprland-Lua_config-58e1ff?style=flat-square&logo=hyprland&logoColor=white" alt="Hyprland">
+  <img src="https://img.shields.io/badge/Quickshell-0.3-000000?style=flat-square" alt="Quickshell">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-2e509e?style=flat-square" alt="GPL-3.0"></a>
+</p>
+
+<p align="center">
+  <a href="https://trendshift.io/repositories/233611"><img src="https://trendshift.io/api/badge/trendshift/repositories/233611/daily?language=QML" alt="#1 QML repository of the day on Trendshift" width="250" height="55"></a>
+  <a href="https://trendshift.io/repositories/233611"><img src="https://trendshift.io/api/badge/trendshift/repositories/233611/weekly?language=QML" alt="#4 QML repository of the week on Trendshift" width="250" height="55"></a>
+</p>
+
+<p align="center">
+  <a href="https://andreumassanet.github.io/percentshell-docs/"><b>Documentation</b></a> ·
   <a href="#the-island">The island</a> ·
   <a href="#the-bar">The bar</a> ·
   <a href="#the-desktop">The desktop</a> ·
-  <a href="#installation">Installation status</a> ·
-  <a href="CONTRIBUTING.md">Contributing</a> ·
-  <a href="https://github.com/irahax/percent-shell/issues">Issues</a>
+  <a href="#liquid-glass">Liquid glass</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#keys">Keys</a>
 </p>
 
-</div>
-
 <p align="center">
-  <img src=".github/assets/hero.jpg" alt="Percent Shell desktop preview" width="100%">
+  <img src=".github/assets/hero.jpg" alt="The desk: the island with a track playing, widgets down the right, a note deck on the left edge, a terminal with the lava lamp greeting, and the dock" width="100%">
 </p>
 
 The name is the technique the wallpapers are painted in: paint laid on thick
@@ -52,8 +60,7 @@ opens into the island rather than into a popup of its own. A notification
 arrives there with its buttons, and stays in the control centre's list.
 
 <p align="center">
-  <img src=".github/assets/island-details.jpg" alt="Module details in the island: the player, the battery, Claude Code's usage, the processor and memory, the volume, the Wi-Fi list, the weather, the pet, the month with task dots, the tasks, a countdown and the GitHub wall" width="100%">
-</p>
+  </p>
 
 ## The bar
 
@@ -106,13 +113,7 @@ the painting at their edges too.
 
 ## Everything else, in the island
 
-<p align="center">
-  <img src=".github/assets/panels.jpg" alt="Six panels of the island: notes in handwriting on pastel paper, Tetris, the task board with three lanes, a day of screen time by app, the virtual machine catalogue, and the local servers listening with their ports" width="100%">
-</p>
-
-**Every tool is a panel of the island**, not a window: notes, tasks, eleven
-games, screen time, virtual machines, the servers you have running, your
-packages and effects for the webcam in any call. A pet lives on the bar, and
+**Every tool is a panel of the island**, not a window: notes, tasks, screen time, virtual machines, the servers you have running, your packages and webcam effects.
 <kbd>SUPER</kbd> <kbd>H</kbd> lists the key for each.
 
 ## Lock and login
@@ -125,13 +126,66 @@ packages and effects for the webcam in any call. A pet lives on the bar, and
 lyrics in time. **With an infrared camera it opens for your face.** The login
 screen and the boot splash are the same design, before there is a session.
 
-## Installation status
+## Installation
 
-Percent Shell is under active development as part of the Percent Linux ecosystem.
+PercentShell targets Debian 13 and compatible Debian-family systems. The installer uses APT and Debian-safe system integration paths.
 
-The setup section inherited from the earlier codebase still contains an Arch Linux-oriented workflow. **It is not the supported installer for Percent Linux or Debian**, and the old upstream installation command should not be used as the official Percent Shell setup path.
+```bash
+git clone --branch rebrand/percentshell https://github.com/irahax/percent-shell.git ~/percent-shell
+cd ~/percent-shell
+./setup install
+```
 
-A verified Percent Linux installation and update procedure has not yet been published here. The instructions will be added after the Debian integration and its install, update, and removal behavior are verified.
+The current port requires Hyprland 0.56 or newer and a compatible Quickshell runtime. Debian 13 Trixie's available Hyprland 0.55.2 does not meet that requirement, so the installer stops before changing the system. Do not replace the compositor just to bypass this check.
+
+See [DEBIAN.md](DEBIAN.md) for requirements, installation workflow, and known limitations. The Debian port is under validation and a complete desktop installation has not yet been confirmed.
+
+<details>
+<summary><b>Flags</b></summary>
+<br>
+
+| Flag | |
+|---|---|
+| `--skip-packages` | install nothing; copy and build only |
+| `--skip-system` | leave `/` alone — no login screen, no printing, and no password for it |
+| `--skip-plugins` | no shake to find, no glass |
+| `--skip-extras` | leave Nautilus, VSCodium, Vesktop, Spotify, GTK, face unlock, the camera and the boot splash alone |
+| `--shell-only` | only the shell and Hyprland: `~/.config/quickshell`, `~/.config/hypr` (never its `custom/` folder), the shell's data, the wallpapers and the `percentshell` command. The packages are the full list, and `--skip-packages` installs none. No `/`, no plugins, no extras, no other program's config, and the palette is written to none of the other programs until you choose some in Settings › Appearance. Remembered, so `update` and `sync` keep to it, and `./setup report` says what it left out |
+| `--full` | everything again, and forget `--shell-only` |
+| `--aur-helper yay\|paru` | which helper builds the AUR half — built from the AUR if you have neither |
+| `--noconfirm` | take the default at every question |
+| `-n`, `--dry-run` | say what would happen, and do none of it |
+
+</details>
+
+```bash
+./setup update       # git pull, then install again — the same flags
+./setup uninstall    # remove what it installed, and put back what it moved aside
+./setup help         # every verb and flag
+```
+
+Nothing is linked: `setup` copies, keeps a backup of anything in the way, and
+never overwrites a file you edited.
+
+<details>
+<summary><b>Your own Hyprland changes</b></summary>
+<br>
+
+A file in `~/.config/hypr/custom/` named like a module in
+`~/.config/hypr/modules/` is loaded right after it, so it can change what the
+module set, and `setup update` never touches it. A file that is not there is
+skipped.
+
+```lua
+-- ~/.config/hypr/custom/keybinds.lua
+hl.bind("SUPER + D", hl.dsp.exec_cmd("drawio"), { description = "App: draw.io" })
+```
+
+The modules are `monitors`, `autostart`, `env`, `look`, `animations`,
+`input`, `keybinds` and `windowrules`. To change an existing key, use
+Settings → Keys instead.
+
+</details>
 
 <details>
 <summary><b>Components</b></summary>
@@ -226,9 +280,20 @@ are other people's work, carried as they are:
 [Gruvbox](https://github.com/morhetz/gruvbox), [Nord](https://www.nordtheme.com)
 and [Rosé Pine](https://rosepinetheme.com).
 
+## Star history
+
+<a href="https://star-history.com/#andreumassanet/percentshell&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=andreumassanet/percentshell&type=Date&theme=dark">
+    <img src="https://api.star-history.com/svg?repos=andreumassanet/percentshell&type=Date" alt="Star history of percentshell" width="100%">
+  </picture>
+</a>
+
 ## License
 
-Copyright © 2026 Andreu Massanet — released under the [GNU GPL-3.0](LICENSE).
+PercentShell is a fork of PercentShell by Andreu Massanet. Copyright and license
+notices from the upstream project are retained. PercentShell changes are
+released under the [GNU GPL-3.0](LICENSE).
 
 You may use, study, change and share any of it. If you build on it and pass the
 result on, it stays under the GPL and its source stays available. Keep the

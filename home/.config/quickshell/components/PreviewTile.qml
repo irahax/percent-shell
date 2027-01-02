@@ -34,6 +34,7 @@ Rectangle {
 
     implicitWidth: 128
     implicitHeight: root.stageHeight + 34
+    height: root.implicitHeight
     // Share a row's width evenly.
     Layout.fillWidth: true
     Layout.preferredWidth: 1

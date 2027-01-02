@@ -102,7 +102,7 @@ def fetch(place):
 
 # "u" (°F, mph, inHg, miles) or "m" (°C, km/h, hPa, km), from the shell's
 # weatherUnits setting. wttr.in's JSON carries both.
-US = os.environ.get("IMPASTO_WEATHER_UNITS") == "u"
+US = os.environ.get("PERCENTSHELL_WEATHER_UNITS") == "u"
 DEG = "F" if US else "C"
 
 

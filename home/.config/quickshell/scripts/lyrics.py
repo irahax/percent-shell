@@ -35,7 +35,7 @@ import urllib.request
 
 ENDPOINT = "https://lrclib.net/api"
 TIMEOUT = 8
-AGENT = "impasto (github.com/andreumassanet/impasto)"
+AGENT = "PercentShell (github.com/irahax/percent-shell)"
 MISS_TTL = 7 * 24 * 3600
 # Untimed lyrics are kept a day: a timed record may turn up under a name the
 # lookup reads better.
